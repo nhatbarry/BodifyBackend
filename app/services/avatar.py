@@ -32,7 +32,7 @@ from app.services.storage import delete_object, presigned_url, put_object
 # absurd to send down for a circle the size of a thumbnail.
 AVATAR_SIZE = 512
 AVATAR_QUALITY = 82
-AVATAR_CONTENT_TYPE = "image/webp"
+AVATAR_CONTENT_TYPE = "image/jpeg"
 
 
 def avatar_key(user_id: uuid.UUID) -> str:
@@ -42,7 +42,7 @@ def avatar_key(user_id: uuid.UUID) -> str:
     every cache - the app's disk cache, any CDN, the signed-URL cache - serving
     the previous picture with no way to tell it had changed.
     """
-    return f"avatar/{user_id}/{uuid.uuid4().hex}.webp"
+    return f"avatar/{user_id}/{uuid.uuid4().hex}.jpg"
 
 
 def avatar_url(storage_key: str | None) -> str | None:
@@ -76,12 +76,9 @@ def process_upload(raw: bytes) -> bytes:
     # Centre-crop to a square before resizing. The UI draws avatars in
     # a circle, so a non-square image would be cropped anyway - doing
     # it here means the stored file has no wasted pixels.
-    square = ImageOps.fit(
-        image, (AVATAR_SIZE, AVATAR_SIZE), Image.LANCZOS, centering=(0.5, 0.5)
-    )
-
+    # BASELINE: no crop, no resize, no webp.
     buffer = io.BytesIO()
-    square.save(buffer, "WEBP", quality=AVATAR_QUALITY, method=6)
+    image.save(buffer, "JPEG", quality=95)
     return buffer.getvalue()
 
 

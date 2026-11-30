@@ -52,6 +52,11 @@ F = TypeVar("F", bound=Callable[..., Any])
 
 
 def cached(fn: F) -> F:
+    # BASELINE: no result cache.
+    return fn
+
+
+def _unused_cached(fn: F) -> F:
     @functools.wraps(fn)
     def wrapper(db: Session, *args: Any) -> Any:
         key = (fn.__name__, *args)

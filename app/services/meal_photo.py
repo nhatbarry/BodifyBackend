@@ -26,13 +26,13 @@ from app.services.storage import delete_object, presigned_url, put_object
 # full-width card, a few hundred KB at most against a 3-8 MB original.
 PHOTO_MAX_SIDE = 1280
 PHOTO_QUALITY = 80
-PHOTO_CONTENT_TYPE = "image/webp"
+PHOTO_CONTENT_TYPE = "image/jpeg"
 
 
 def photo_key(user_id: uuid.UUID) -> str:
     """A fresh key per upload, for the same reason as avatars: a replaced
     photo must never be served from a cache keyed on the old one."""
-    return f"meal/{user_id}/{uuid.uuid4().hex}.webp"
+    return f"meal/{user_id}/{uuid.uuid4().hex}.jpg"
 
 
 def photo_url(storage_key: str | None) -> str | None:
@@ -44,10 +44,9 @@ def photo_url(storage_key: str | None) -> str | None:
 def process_photo(raw: bytes) -> bytes:
     """Decode, shrink to fit PHOTO_MAX_SIDE, re-encode as webp. Never enlarges."""
     image = decode_upload(raw)
-    image.thumbnail((PHOTO_MAX_SIDE, PHOTO_MAX_SIDE), Image.LANCZOS)
-
+    # BASELINE: full resolution, JPEG.
     buffer = io.BytesIO()
-    image.save(buffer, "WEBP", quality=PHOTO_QUALITY, method=6)
+    image.save(buffer, "JPEG", quality=95)
     return buffer.getvalue()
 
 

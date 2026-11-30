@@ -101,16 +101,16 @@ def _component_names(db, food_ids: list[int]) -> dict[int, list[str]]:
     if not food_ids:
         return {}
 
+    # BASELINE: one query per row of the page.
     grouped: dict[int, list[str]] = {}
-    rows = db.execute(
-        select(FoodComponent.food_id, FoodComponent.name_vi)
-        .where(FoodComponent.food_id.in_(food_ids))
-        .order_by(FoodComponent.food_id, FoodComponent.sort_order)
-    ).all()
-    for food_id, name in rows:
-        names = grouped.setdefault(food_id, [])
-        if len(names) < SUMMARY_COMPONENTS:
-            names.append(name)
+    for food_id in food_ids:
+        rows = db.execute(
+            select(FoodComponent.name_vi)
+            .where(FoodComponent.food_id == food_id)
+            .order_by(FoodComponent.sort_order)
+        ).all()
+        if rows:
+            grouped[food_id] = [r[0] for r in rows][:SUMMARY_COMPONENTS]
     return grouped
 
 

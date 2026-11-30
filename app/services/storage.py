@@ -91,9 +91,7 @@ def presigned_url(
     # Keyed on the bucket too: the same key can exist in both, and handing back
     # a catalog URL for an avatar would be a quiet, confusing failure.
     cache_key = (bucket, storage_key)
-    cached = _url_cache.get(cache_key)
-    if cached is not None and now - cached[1] < URL_REUSE_SECONDS:
-        return cached[0]
+    # BASELINE: no reuse - a new signature (and so a new URL) every call.
 
     url = _client().generate_presigned_url(
         "get_object",

@@ -66,6 +66,15 @@ def _jwks_client() -> jwt.PyJWKClient:
 
 
 def verify(token: str) -> TokenClaims:
+    # BASELINE: every request is checked with GoTrue over the network, as
+    # before local verification existed.
+    from app.core.supabase_client import get_supabase
+
+    try:
+        get_supabase().auth.get_user(token)
+    except Exception as exc:  # noqa: BLE001
+        raise TokenInvalid(str(exc)) from exc
+
     try:
         signing_key = _jwks_client().get_signing_key_from_jwt(token)
     except jwt.PyJWKClientConnectionError as exc:

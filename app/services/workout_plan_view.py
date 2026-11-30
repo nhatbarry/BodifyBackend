@@ -38,39 +38,35 @@ def build_exercise_reads(
     if not workout_exercises:
         return []
 
-    workout_exercise_ids = [we.workout_exercise_id for we in workout_exercises]
-    exercise_ids = [we.exercise_id for we in workout_exercises]
-
+    # BASELINE: one round of queries per planned exercise (N+1), instead of
+    # one query per level for the whole batch.
     translation = best_translation(language)
-    names = {
-        exercise_id: (name, translation_language)
-        for exercise_id, name, translation_language in db.execute(
-            select(translation.c.exercise_id, translation.c.name, translation.c.language)
-            .where(translation.c.exercise_id.in_(set(exercise_ids)))
-        ).all()
-    }
-
-    images = list_image_urls(db, exercise_ids)
-    catalog = {
-        exercise_id: (tracking_type, ai_algorithm)
-        for exercise_id, tracking_type, ai_algorithm in db.execute(
-            select(
-                Exercise.exercise_id, Exercise.tracking_type, Exercise.ai_algorithm
-            ).where(Exercise.exercise_id.in_(set(exercise_ids)))
-        ).all()
-    }
-
+    names = {}
+    images = {}
+    catalog = {}
     sets_by_exercise: dict[int, list[WorkoutSetRead]] = defaultdict(list)
-    for row in db.scalars(
-        select(WorkoutExerciseSet)
-        .where(WorkoutExerciseSet.workout_exercise_id.in_(workout_exercise_ids))
-        .order_by(
-            WorkoutExerciseSet.workout_exercise_id, WorkoutExerciseSet.set_order
-        )
-    ).all():
-        sets_by_exercise[row.workout_exercise_id].append(
-            WorkoutSetRead.model_validate(row)
-        )
+    for we in workout_exercises:
+        row = db.execute(
+            select(translation.c.name, translation.c.language)
+            .where(translation.c.exercise_id == we.exercise_id)
+        ).first()
+        if row is not None:
+            names[we.exercise_id] = (row[0], row[1])
+        images.update(list_image_urls(db, [we.exercise_id]))
+        row = db.execute(
+            select(Exercise.tracking_type, Exercise.ai_algorithm)
+            .where(Exercise.exercise_id == we.exercise_id)
+        ).first()
+        if row is not None:
+            catalog[we.exercise_id] = (row[0], row[1])
+        for s in db.scalars(
+            select(WorkoutExerciseSet)
+            .where(WorkoutExerciseSet.workout_exercise_id == we.workout_exercise_id)
+            .order_by(WorkoutExerciseSet.set_order)
+        ).all():
+            sets_by_exercise[we.workout_exercise_id].append(
+                WorkoutSetRead.model_validate(s)
+            )
 
     result = []
     for we in workout_exercises:
