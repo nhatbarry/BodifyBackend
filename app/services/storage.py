@@ -1,6 +1,7 @@
 import time
 from functools import lru_cache
 from threading import Lock
+from urllib.parse import quote
 
 import boto3
 from botocore.client import Config
@@ -86,6 +87,8 @@ def presigned_url(
     URL comes back even when the bucket is unreachable.
     """
     bucket = bucket or settings.storage_bucket
+    if bucket == settings.storage_bucket and settings.media_public_base_url:
+        return f"{settings.media_public_base_url.rstrip('/')}/{quote(storage_key)}"
     now = time.monotonic()
 
     # Keyed on the bucket too: the same key can exist in both, and handing back

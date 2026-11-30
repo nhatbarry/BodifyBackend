@@ -42,6 +42,13 @@ class Settings(BaseSettings):
     # at content users put there themselves.
     storage_write_bucket: str | None = None
 
+    # A public, CDN-cached address for the exercise/food catalog bucket, e.g.
+    # an R2 custom domain behind Cloudflare. Set, catalog media is served as
+    # `<base>/<key>`: no signing, identical URLs forever, cached at the edge
+    # near the user. Unset, catalog URLs stay signed exactly as before.
+    # Never used for user uploads (avatars, meal photos), which stay signed.
+    media_public_base_url: str | None = None
+
     # The AI coach's model key. Server-side only, and that is the point: the
     # Kotlin prototype shipped this key inside the app, where anyone who
     # unzips the APK can read it and spend it.

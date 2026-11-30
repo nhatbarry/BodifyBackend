@@ -21,8 +21,12 @@ plan only through the apply route below - the user's tap, never the model's.
 
 from __future__ import annotations
 
+import asyncio
+import json
+
 import uuid
 
+from fastapi.responses import StreamingResponse
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
@@ -95,6 +99,7 @@ async def _answer(
     session: ChatSession,
     content: str,
     language: str = DEFAULT_LANG,
+    on_event=None,
 ) -> ChatReply:
     """Saves the question, asks the model, saves the answer."""
     question = ChatMessage(
@@ -135,7 +140,7 @@ async def _answer(
 
     try:
         reply_text = await generate_reply(
-            history, content, context=context, tools=toolbox
+            history, content, context=context, tools=toolbox, on_event=on_event
         )
     except AiCoachQuotaExceeded as exc:
         # 429, not 503: the user can act on this one by waiting, and the app
@@ -289,6 +294,72 @@ async def send_chat_message(
     """Asks the coach something in an existing conversation."""
     session = _owned_session(db, chat_session_id, current_user.id)
     return await _answer(db, session, payload.content, language)
+
+
+def _stream(db: Session, session: ChatSession, content: str, language: str):
+    """The same answer as `_answer`, sent as server-sent events while it is
+    written: `delta` pieces of text, `reset` when that text preceded a tool
+    call, `tool` while one runs, then `done` with the saved ChatReply - or
+    `error` with the status the plain route would have answered. The text on
+    screen is replaced by `done`'s message, which is the one stored."""
+    queue: asyncio.Queue = asyncio.Queue()
+
+    async def on_event(kind: str, text: str) -> None:
+        await queue.put((kind, {"text": text}))
+
+    async def run() -> None:
+        try:
+            reply = await _answer(db, session, content, language, on_event=on_event)
+            await queue.put(("done", reply.model_dump(mode="json")))
+        except HTTPException as exc:
+            await queue.put(("error", {"status": exc.status_code, "detail": exc.detail}))
+        except Exception:  # noqa: BLE001 - reported to the client, not swallowed silently
+            await queue.put(("error", {"status": 500, "detail": "The coach failed."}))
+        finally:
+            await queue.put(None)
+
+    async def events():
+        task = asyncio.create_task(run())
+        try:
+            while (item := await queue.get()) is not None:
+                kind, data = item
+                yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+        finally:
+            await task
+
+    return StreamingResponse(
+        events(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.post("/ai-coach/sessions/stream")
+async def start_chat_session_stream(
+    payload: ChatMessageCreate,
+    current_user: CurrentUserDep,
+    db: DbSession,
+    language: str = Query(DEFAULT_LANG, max_length=10),
+):
+    """`POST /ai-coach/sessions` with a first question, streamed."""
+    session = ChatSession(user_id=current_user.id, title="")
+    db.add(session)
+    db.commit()
+    db.refresh(session)
+    return _stream(db, session, payload.content, language)
+
+
+@router.post("/ai-coach/sessions/{chat_session_id}/messages/stream")
+async def send_chat_message_stream(
+    chat_session_id: int,
+    payload: ChatMessageCreate,
+    current_user: CurrentUserDep,
+    db: DbSession,
+    language: str = Query(DEFAULT_LANG, max_length=10),
+):
+    """`POST .../messages`, streamed."""
+    session = _owned_session(db, chat_session_id, current_user.id)
+    return _stream(db, session, payload.content, language)
 
 
 @router.delete(

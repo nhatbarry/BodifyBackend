@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.core.config import settings
+from app.core.etag import ETagMiddleware
 from app.core.server_timing import ServerTimingMiddleware
 from app.api.endpoints import (
     admin_analytics,
@@ -18,6 +20,7 @@ from app.api.endpoints import (
     exercises,
     foods,
     health,
+    home,
     health_data,
     meals,
     muscle_groups,
@@ -40,6 +43,11 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# Innermost first. ETag sees the plain body; GZip then compresses it (JSON
+# lists shrink 70-85%, the largest cost on a phone connection).
+app.add_middleware(ETagMiddleware)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
 # Only the admin console runs in a browser. Bearer tokens, no cookies, so no
 # credentials mode: an origin outside the list simply cannot read responses.
 app.add_middleware(
@@ -53,6 +61,8 @@ app.add_middleware(
 app.add_middleware(ServerTimingMiddleware)
 
 app.include_router(health.router, prefix=API_V1_PREFIX)
+# The home screen's four reads in one request.
+app.include_router(home.router, prefix=API_V1_PREFIX)
 app.include_router(auth.router, prefix=API_V1_PREFIX)
 app.include_router(profile.router, prefix=API_V1_PREFIX)
 app.include_router(body_metrics.router, prefix=API_V1_PREFIX)

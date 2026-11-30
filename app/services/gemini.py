@@ -16,6 +16,7 @@ import asyncio
 import base64
 import json
 import time
+from collections.abc import Awaitable, Callable
 from typing import Protocol
 
 import httpx
@@ -45,6 +46,16 @@ _ENDPOINT = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
     "{model}:generateContent"
 )
+_STREAM_ENDPOINT = (
+    "https://generativelanguage.googleapis.com/v1beta/models/"
+    "{model}:streamGenerateContent?alt=sse"
+)
+
+# Streaming callback: ("delta", text) for each piece of the answer as it
+# arrives, ("reset", "") when the text so far turned out to precede a tool call
+# (the model is not done; what it wrote is not the answer), ("tool", name)
+# while a tool runs.
+StreamEvent = Callable[[str, str], Awaitable[None]]
 
 # Long enough for a considered answer, short enough that a user staring at a
 # typing indicator gets an error instead of an indefinite wait.
@@ -119,6 +130,7 @@ async def generate_reply(
     question: str,
     context: str | None = None,
     tools: Toolbox | None = None,
+    on_event: StreamEvent | None = None,
 ) -> str:
     """Asks the model, given `(role, content)` pairs oldest first.
 
@@ -161,13 +173,21 @@ async def generate_reply(
             or round_number == MAX_TOOL_ROUNDS
             or time.monotonic() - started > _TOOL_TIME_BUDGET_SECONDS
         )
-        body = await _generate(
-            _payload(contents, instruction, tools, tools_allowed=not last)
+        payload = _payload(contents, instruction, tools, tools_allowed=not last)
+        body = (
+            await _generate_stream(payload, on_event)
+            if on_event is not None
+            else await _generate(payload)
         )
 
         calls = _function_calls(body)
         if tools is None or not calls:
             return _extract_text(body, allow_empty=used_tools)
+
+        if on_event is not None:
+            await on_event("reset", "")
+            for call in calls:
+                await on_event("tool", call.get("name", ""))
 
         # The model's turn goes back exactly as it came - Gemini 3 attaches a
         # thought signature to function-call parts, and a request that drops
@@ -239,6 +259,67 @@ async def _generate(payload: dict) -> dict:
         quota_message="Đã hết lượt hỏi AI Coach cho hôm nay. Thử lại sau nhé.",
         who="The coach",
     )
+
+
+async def _generate_stream(payload: dict, on_event: StreamEvent) -> dict:
+    """One streamed request: every piece of text goes to `on_event` the moment
+    it arrives, and the parts are collected into a body shaped exactly like
+    generateContent's, so the tool loop and `_extract_text` cannot tell the
+    difference. Parts are kept as received - function calls carry Gemini 3's
+    thought signature, which has to go back untouched."""
+    url = _STREAM_ENDPOINT.format(model=settings.gemini_model)
+    headers = {"x-goog-api-key": settings.gemini_api_key or ""}
+    parts: list[dict] = []
+    finish_reason = None
+    prompt_feedback = None
+    started = time.monotonic()
+
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
+            for delay in (*_RETRY_DELAYS, None):
+                async with client.stream("POST", url, json=payload, headers=headers) as response:
+                    if (
+                        response.status_code in _RETRY_STATUSES
+                        and delay is not None
+                        and time.monotonic() - started + delay <= _RETRY_BUDGET_SECONDS
+                    ):
+                        await asyncio.sleep(delay)
+                        continue
+                    if response.status_code == 429:
+                        raise AiCoachQuotaExceeded(
+                            "Đã hết lượt hỏi AI Coach cho hôm nay. Thử lại sau nhé."
+                        )
+                    if response.status_code >= 400:
+                        raise AiCoachUnavailable(
+                            f"The coach refused the request (HTTP {response.status_code})."
+                        )
+                    async for line in response.aiter_lines():
+                        if not line.startswith("data:"):
+                            continue
+                        chunk = json.loads(line[5:])
+                        prompt_feedback = chunk.get("promptFeedback") or prompt_feedback
+                        for candidate in (chunk.get("candidates") or [])[:1]:
+                            for part in (candidate.get("content") or {}).get("parts") or []:
+                                parts.append(part)
+                                if part.get("text") and not part.get("thought"):
+                                    await on_event("delta", part["text"])
+                            finish_reason = candidate.get("finishReason") or finish_reason
+                    break
+    except httpx.TimeoutException as exc:
+        raise AiCoachUnavailable("The coach took too long to answer.") from exc
+    except httpx.HTTPError as exc:
+        raise AiCoachUnavailable("Could not reach the coach.") from exc
+
+    if not parts:
+        return {"promptFeedback": prompt_feedback} if prompt_feedback else {"candidates": []}
+    return {
+        "candidates": [
+            {
+                "content": {"role": "model", "parts": parts},
+                "finishReason": finish_reason,
+            }
+        ]
+    }
 
 
 async def _post(
