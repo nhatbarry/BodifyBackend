@@ -2,6 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import settings
+from app.core.server_timing import install_sql_listeners
 
 # `pool_pre_ping` is not optional once the database is a hosted one behind a
 # pooler. The pooler drops connections that have been idle, and SQLAlchemy has
@@ -19,3 +20,6 @@ engine = create_engine(
     pool_recycle=300,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# Counts statements and SQL time per request for the Server-Timing header.
+install_sql_listeners(engine)

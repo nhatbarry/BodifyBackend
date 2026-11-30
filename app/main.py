@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.core.server_timing import ServerTimingMiddleware
 from app.api.endpoints import (
     admin_analytics,
     admin_catalog,
@@ -48,6 +49,8 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
     max_age=600,
 )
+# Handler time, SQL time and statement count, read by the app's performance screen.
+app.add_middleware(ServerTimingMiddleware)
 
 app.include_router(health.router, prefix=API_V1_PREFIX)
 app.include_router(auth.router, prefix=API_V1_PREFIX)
