@@ -156,6 +156,8 @@ MAX_TOOL_ROUNDS = 4
 # from starting late.
 _TOOL_TIME_BUDGET_SECONDS = 35.0
 
+_TOOL_TEMPERATURE = 0.3
+
 
 async def generate_reply(
     history: list[tuple[str, str]],
@@ -268,7 +270,11 @@ def _payload(
             # A coaching answer is a few sentences. Capping it keeps a runaway
             # response from becoming a wall of text the user has to scroll.
             "maxOutputTokens": 1024,
-            "temperature": 0.7,
+            # Lower while tools are on: choosing exercises and filling a
+            # proposal wants the same good answer twice, not variety, and the
+            # eval's full-body schedules dropped whole muscle groups at 0.7.
+            # A round that can only write keeps the livelier setting.
+            "temperature": _TOOL_TEMPERATURE if tools is not None and tools_allowed else 0.7,
             # Thinking off, and this is not a preference - it is a bug fix.
             #
             # On 2.5 Flash the thinking tokens are charged against

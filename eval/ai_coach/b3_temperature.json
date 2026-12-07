@@ -1,0 +1,777 @@
+{
+  "full_body_3": {
+    "kind": "eval",
+    "total_ms": 8267.1,
+    "context_ms": 526.9,
+    "model_ms": 6781.4,
+    "tool_ms": 858.2,
+    "rounds": 2,
+    "prompt_tokens": 7165,
+    "output_tokens": 380,
+    "cached_tokens": 2019,
+    "per_round": [
+      {
+        "ms": 5295.1,
+        "first_byte_ms": 5245.1,
+        "prompt": 2222,
+        "out": 67,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1486.4,
+        "first_byte_ms": 1433.3,
+        "prompt": 4943,
+        "out": 313,
+        "cached": 2019,
+        "tools": [
+          "propose_workout_schedule"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "muscle_groups": [
+            "Quads",
+            "Glutes",
+            "Hamstrings",
+            "Chest",
+            "Shoulders",
+            "Triceps",
+            "Lats",
+            "Upper Back",
+            "Biceps",
+            "Abs",
+            "Obliques"
+          ]
+        },
+        "result_size": 7496,
+        "empty": false
+      },
+      {
+        "name": "propose_workout_schedule",
+        "args": {
+          "days": [
+            {
+              "exercises": [
+                {
+                  "reps": 10,
+                  "sets": 3,
+                  "exercise_id": 510
+                },
+                {
+                  "sets": 3,
+                  "reps": 10,
+                  "exercise_id": 216
+                },
+                {
+                  "exercise_id": 324,
+                  "reps": 10,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 171,
+                  "sets": 3,
+                  "reps": 10
+                }
+              ],
+              "date": "2026-12-08"
+            },
+            {
+              "date": "2026-12-10",
+              "exercises": [
+                {
+                  "exercise_id": 513,
+                  "sets": 3,
+                  "reps": 10
+                },
+                {
+                  "exercise_id": 373,
+                  "sets": 3,
+                  "reps": 10
+                },
+                {
+                  "exercise_id": 135,
+                  "reps": 10,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 522,
+                  "reps": 10,
+                  "sets": 3
+                }
+              ]
+            },
+            {
+              "date": "2026-12-12",
+              "exercises": [
+                {
+                  "exercise_id": 506,
+                  "sets": 3,
+                  "reps": 10
+                },
+                {
+                  "exercise_id": 219,
+                  "sets": 3,
+                  "reps": 10
+                },
+                {
+                  "reps": 10,
+                  "sets": 3,
+                  "exercise_id": 329
+                },
+                {
+                  "exercise_id": 517,
+                  "reps": 10,
+                  "sets": 3
+                }
+              ]
+            }
+          ],
+          "summary": "Lịch tập toàn thân 3 buổi tập trung phát triển cơ bắp cho tuần tới."
+        },
+        "result_size": 171,
+        "empty": false
+      }
+    ],
+    "reply": "Lịch tập toàn thân 3 buổi tập trung phát triển cơ bắp cho tuần tới. Mình đã soạn lịch tập bên dưới. Xem lại rồi bấm \"Áp dụng\" nếu ổn nhé.",
+    "score": {
+      "has_schedule": true,
+      "cards": 0,
+      "expected_ok": true,
+      "workout_days": [
+        {
+          "date": "2026-12-08",
+          "n": 4,
+          "covers": [
+            "legs",
+            "push"
+          ],
+          "exercises": [
+            "Squat Kiểu Goblet Với Tạ Đơn",
+            "Chống Đẩy (Push Up)",
+            "Romanian Deadlift (RDL)",
+            "Chống Đẩy Cầm Hẹp"
+          ]
+        },
+        {
+          "date": "2026-12-10",
+          "n": 4,
+          "covers": [
+            "legs",
+            "pull",
+            "push"
+          ],
+          "exercises": [
+            "Lunge Với Tạ Đơn",
+            "Hít Đất Chân Kê Cao (Decline Push Up)",
+            "Kéo Cáp Về Cổ",
+            "Split Squat Với Tạ Đơn"
+          ]
+        },
+        {
+          "date": "2026-12-12",
+          "n": 4,
+          "covers": [
+            "legs",
+            "push"
+          ],
+          "exercises": [
+            "Squat Với Tạ Đơn",
+            "Chống Đẩy Nghiêng Cầm Ngược",
+            "Deadlift Với Tạ Đòn Lục Giác (Trap Bar Deadlift)",
+            "Squat Một Chân Với Tạ Đơn (Bulgarian Split Squat)"
+          ]
+        }
+      ],
+      "days_4_to_6": 3,
+      "full_body_days": 0
+    },
+    "question": "Lên lịch tập toàn thân 3 buổi trong tuần tới cho tôi."
+  },
+  "ppl_4": {
+    "kind": "eval",
+    "total_ms": 4000.0,
+    "context_ms": 450.7,
+    "model_ms": 2568.9,
+    "tool_ms": 882.3,
+    "rounds": 2,
+    "prompt_tokens": 7115,
+    "output_tokens": 476,
+    "cached_tokens": 2019,
+    "per_round": [
+      {
+        "ms": 929.1,
+        "first_byte_ms": 871.7,
+        "prompt": 2232,
+        "out": 67,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1639.8,
+        "first_byte_ms": 1584.1,
+        "prompt": 4883,
+        "out": 409,
+        "cached": 2019,
+        "tools": [
+          "propose_workout_schedule"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "muscle_groups": [
+            "Chest",
+            "Shoulders",
+            "Triceps",
+            "Lats",
+            "Upper Back",
+            "Biceps",
+            "Quads",
+            "Glutes",
+            "Hamstrings",
+            "Abs",
+            "Obliques"
+          ]
+        },
+        "result_size": 7354,
+        "empty": false
+      },
+      {
+        "name": "propose_workout_schedule",
+        "args": {
+          "days": [
+            {
+              "date": "2026-12-08",
+              "exercises": [
+                {
+                  "reps": 12,
+                  "exercise_id": 216,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 373,
+                  "reps": 10,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 171,
+                  "reps": 10,
+                  "sets": 3
+                },
+                {
+                  "reps": 12,
+                  "sets": 3,
+                  "exercise_id": 219
+                }
+              ]
+            },
+            {
+              "exercises": [
+                {
+                  "exercise_id": 135,
+                  "reps": 12,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 324,
+                  "reps": 10,
+                  "sets": 3
+                },
+                {
+                  "reps": 12,
+                  "sets": 3,
+                  "exercise_id": 50
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 51,
+                  "reps": 12
+                }
+              ],
+              "date": "2026-12-10"
+            },
+            {
+              "exercises": [
+                {
+                  "reps": 10,
+                  "exercise_id": 510,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 506,
+                  "sets": 3,
+                  "reps": 12
+                },
+                {
+                  "exercise_id": 513,
+                  "sets": 3,
+                  "reps": 12
+                },
+                {
+                  "reps": 10,
+                  "sets": 3,
+                  "exercise_id": 522
+                }
+              ],
+              "date": "2026-12-12"
+            },
+            {
+              "exercises": [
+                {
+                  "exercise_id": 216,
+                  "reps": 12,
+                  "sets": 3
+                },
+                {
+                  "reps": 10,
+                  "sets": 3,
+                  "exercise_id": 324
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 510,
+                  "reps": 10
+                },
+                {
+                  "exercise_id": 51,
+                  "reps": 12,
+                  "sets": 3
+                }
+              ],
+              "date": "2026-12-14"
+            }
+          ],
+          "summary": "Lịch tập 4 buổi: Đẩy, Kéo, Chân và Toàn thân để hỗ trợ mục tiêu tăng cơ."
+        },
+        "result_size": 171,
+        "empty": false
+      }
+    ],
+    "reply": "Lịch tập 4 buổi: Đẩy, Kéo, Chân và Toàn thân để hỗ trợ mục tiêu tăng cơ. Mình đã soạn lịch tập bên dưới. Xem lại rồi bấm \"Áp dụng\" nếu ổn nhé.",
+    "score": {
+      "has_schedule": true,
+      "cards": 0,
+      "expected_ok": true,
+      "workout_days": [
+        {
+          "date": "2026-12-08",
+          "n": 4,
+          "covers": [
+            "push"
+          ],
+          "exercises": [
+            "Chống Đẩy (Push Up)",
+            "Hít Đất Chân Kê Cao (Decline Push Up)",
+            "Chống Đẩy Cầm Hẹp",
+            "Chống Đẩy Nghiêng Cầm Ngược"
+          ]
+        },
+        {
+          "date": "2026-12-10",
+          "n": 4,
+          "covers": [
+            "legs",
+            "pull"
+          ],
+          "exercises": [
+            "Kéo Cáp Về Cổ",
+            "Romanian Deadlift (RDL)",
+            "Cuốn Tay Trước Kiểu Búa Đứng",
+            "Cuốn Tay Trước Đứng Với Tạ Đơn"
+          ]
+        },
+        {
+          "date": "2026-12-12",
+          "n": 4,
+          "covers": [
+            "legs"
+          ],
+          "exercises": [
+            "Squat Kiểu Goblet Với Tạ Đơn",
+            "Squat Với Tạ Đơn",
+            "Lunge Với Tạ Đơn",
+            "Split Squat Với Tạ Đơn"
+          ]
+        },
+        {
+          "date": "2026-12-14",
+          "n": 4,
+          "covers": [
+            "legs",
+            "pull",
+            "push"
+          ],
+          "exercises": [
+            "Chống Đẩy (Push Up)",
+            "Romanian Deadlift (RDL)",
+            "Squat Kiểu Goblet Với Tạ Đơn",
+            "Cuốn Tay Trước Đứng Với Tạ Đơn"
+          ]
+        }
+      ],
+      "days_4_to_6": 4
+    },
+    "question": "Xếp cho tôi 4 buổi trong 7 ngày tới: đẩy, kéo, chân, rồi một buổi toàn thân."
+  },
+  "back_no_gear": {
+    "kind": "eval",
+    "total_ms": 2605.6,
+    "context_ms": 443.0,
+    "model_ms": 1755.9,
+    "tool_ms": 308.0,
+    "rounds": 2,
+    "prompt_tokens": 5106,
+    "output_tokens": 79,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 839.2,
+        "first_byte_ms": 787.5,
+        "prompt": 2219,
+        "out": 26,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 916.7,
+        "first_byte_ms": 868.5,
+        "prompt": 2887,
+        "out": 53,
+        "cached": 0,
+        "tools": [
+          "show_exercises"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "equipment": "Bodyweight",
+          "muscle_group": "Lats"
+        },
+        "result_size": 1819,
+        "empty": false
+      },
+      {
+        "name": "show_exercises",
+        "args": {
+          "reason": "Đây là các bài tập lưng với trọng lượng cơ thể (cần xà đơn).",
+          "exercise_ids": [
+            402,
+            403,
+            404,
+            412
+          ]
+        },
+        "result_size": 12,
+        "empty": false
+      }
+    ],
+    "reply": "Đây là các bài tập mình gợi ý: Đây là các bài tập lưng với trọng lượng cơ thể (cần xà đơn).",
+    "score": {
+      "has_schedule": false,
+      "cards": 4,
+      "expected_ok": true
+    },
+    "question": "Gợi ý vài bài tập lưng không cần dụng cụ."
+  },
+  "legs_camera": {
+    "kind": "eval",
+    "total_ms": 2998.0,
+    "context_ms": 449.1,
+    "model_ms": 2131.4,
+    "tool_ms": 319.5,
+    "rounds": 2,
+    "prompt_tokens": 5143,
+    "output_tokens": 96,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1198.4,
+        "first_byte_ms": 1150.2,
+        "prompt": 2223,
+        "out": 25,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 932.9,
+        "first_byte_ms": 880.0,
+        "prompt": 2920,
+        "out": 71,
+        "cached": 0,
+        "tools": [
+          "show_exercises"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "camera_countable": true,
+          "muscle_group": "Quads"
+        },
+        "result_size": 1891,
+        "empty": false
+      },
+      {
+        "name": "show_exercises",
+        "args": {
+          "exercise_ids": [
+            506,
+            510,
+            513,
+            522,
+            526,
+            528,
+            530,
+            535
+          ],
+          "reason": "Đây là các bài tập chân có hỗ trợ đếm rep bằng camera trong ứng dụng Bodify."
+        },
+        "result_size": 12,
+        "empty": false
+      }
+    ],
+    "reply": "Đây là các bài tập mình gợi ý: Đây là các bài tập chân có hỗ trợ đếm rep bằng camera trong ứng dụng Bodify.",
+    "score": {
+      "has_schedule": false,
+      "cards": 8,
+      "expected_ok": true
+    },
+    "question": "Tôi muốn tập chân, có bài nào camera trong app đếm được không?"
+  },
+  "week_schedule": {
+    "kind": "eval",
+    "total_ms": 2612.8,
+    "context_ms": 453.9,
+    "model_ms": 1908.9,
+    "tool_ms": 152.8,
+    "rounds": 2,
+    "prompt_tokens": 4537,
+    "output_tokens": 79,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 907.2,
+        "first_byte_ms": 854.7,
+        "prompt": 2216,
+        "out": 44,
+        "cached": 0,
+        "tools": [
+          "get_schedule"
+        ]
+      },
+      {
+        "ms": 1001.7,
+        "first_byte_ms": 825.7,
+        "prompt": 2321,
+        "out": 35,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 2436.8,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "get_schedule",
+        "args": {
+          "from_date": "2026-12-07",
+          "to_date": "2026-12-14"
+        },
+        "result_size": 153,
+        "empty": false
+      }
+    ],
+    "reply": "Hiện tại, lịch tập của bạn cho tuần tới chưa có buổi nào được lên kế hoạch. Bạn có muốn mình gợi ý một lịch tập Bulking để bắt đầu không?",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Tuần tới tôi có lịch tập gì?"
+  },
+  "squat_progress": {
+    "kind": "eval",
+    "total_ms": 4481.9,
+    "context_ms": 454.9,
+    "model_ms": 3521.3,
+    "tool_ms": 409.2,
+    "rounds": 3,
+    "prompt_tokens": 8163,
+    "output_tokens": 93,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 920.2,
+        "first_byte_ms": 871.0,
+        "prompt": 2217,
+        "out": 17,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1651.7,
+        "first_byte_ms": 1613.7,
+        "prompt": 2947,
+        "out": 20,
+        "cached": 0,
+        "tools": [
+          "get_exercise_progress"
+        ]
+      },
+      {
+        "ms": 949.4,
+        "first_byte_ms": 720.6,
+        "prompt": 2999,
+        "out": 56,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 4253.0,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "query": "Squat"
+        },
+        "result_size": 2007,
+        "empty": false
+      },
+      {
+        "name": "get_exercise_progress",
+        "args": {
+          "exercise_id": 506
+        },
+        "result_size": 77,
+        "empty": false
+      }
+    ],
+    "reply": "Chào Phương Anh, hiện tại dữ liệu của bạn chưa ghi nhận buổi tập Squat nào trong 90 ngày qua, nên mình chưa có thông tin để đánh giá sự tiến bộ của bạn. Bạn hãy bắt đầu tập luyện để chúng ta có cơ sở theo dõi nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Bài squat của tôi tiến bộ thế nào rồi?"
+  },
+  "nutrition_7d": {
+    "kind": "eval",
+    "total_ms": 2691.8,
+    "context_ms": 446.5,
+    "model_ms": 2013.6,
+    "tool_ms": 135.2,
+    "rounds": 2,
+    "prompt_tokens": 4528,
+    "output_tokens": 102,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1046.3,
+        "first_byte_ms": 993.7,
+        "prompt": 2220,
+        "out": 46,
+        "cached": 0,
+        "tools": [
+          "get_nutrition_summary"
+        ]
+      },
+      {
+        "ms": 967.3,
+        "first_byte_ms": 775.0,
+        "prompt": 2308,
+        "out": 56,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 2499.5,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "get_nutrition_summary",
+        "args": {
+          "to_date": "2026-12-06",
+          "from_date": "2026-11-30"
+        },
+        "result_size": 115,
+        "empty": false
+      }
+    ],
+    "reply": "Trong 7 ngày qua, bạn chưa ghi nhận dữ liệu ăn uống nào trên ứng dụng, vì vậy tôi chưa thể so sánh với mục tiêu 1.950 kcal/ngày của bạn. Bạn hãy ghi lại các bữa ăn để tôi hỗ trợ tốt hơn nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "7 ngày qua tôi ăn uống thế nào so với mục tiêu?"
+  },
+  "rest_between_sets": {
+    "kind": "eval",
+    "total_ms": 1870.9,
+    "context_ms": 446.0,
+    "model_ms": 1324.4,
+    "tool_ms": 0.0,
+    "rounds": 1,
+    "prompt_tokens": 2216,
+    "output_tokens": 131,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1324.4,
+        "first_byte_ms": 926.7,
+        "prompt": 2216,
+        "out": 131,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 1473.1,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [],
+    "reply": "Thời gian nghỉ giữa các hiệp phụ thuộc vào mục tiêu tập luyện của bạn:\n\n*   **Tăng sức mạnh:** Nghỉ từ 3–5 phút để cơ bắp hồi phục hoàn toàn.\n*   **Tăng cơ (Bulking):** Nghỉ từ 1–2 phút là khoảng thời gian lý tưởng để duy trì cường độ tập luyện.\n*   **Tăng sức bền:** Nghỉ ngắn từ 30–60 giây.\n\nVới mục tiêu \"Bulking\" hiện tại của bạn, hãy ưu tiên nghỉ khoảng 90 giây để tối ưu hóa sự phát triển cơ bắp nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Tôi nên nghỉ bao lâu giữa các hiệp?"
+  }
+}
