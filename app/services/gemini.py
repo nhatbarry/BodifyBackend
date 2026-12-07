@@ -224,8 +224,12 @@ async def generate_reply(
             )
 
         calls = _function_calls(body)
-        if tools is None or not calls:
-            return _extract_text(body, allow_empty=used_tools)
+        # `last` too: with calling switched off a model can still answer with
+        # a function call (seen in the eval, a proposal refused four times in
+        # a row). Running it would need another round there is none of; what
+        # it wrote is the answer, and the caller's fallback covers none.
+        if tools is None or not calls or last:
+            return _extract_text(body, allow_empty=used_tools or bool(calls))
 
         if on_event is not None:
             await on_event("reset", "")

@@ -30,6 +30,7 @@ SQUAT = 526  # Prisoner Squat, reps
 BACK_SQUAT = 511  # Barbell Back Squat, reps
 PLANK = 8  # duration
 PUSH_UP = 216  # pushup_v1 on the local catalog
+LAT_PULL = 400  # Lat Pull Down, primary Lats only
 
 
 # ---- the function-calling loop ---------------------------------------------
@@ -125,6 +126,14 @@ def test_the_last_round_has_to_answer(google):
     assert len(requests) == gemini.MAX_TOOL_ROUNDS + 1
     modes = [r["toolConfig"]["functionCallingConfig"]["mode"] for r in requests]
     assert modes == ["AUTO"] * gemini.MAX_TOOL_ROUNDS + ["NONE"]
+
+
+def test_a_call_in_the_last_round_still_ends_in_an_answer(google):
+    """Calling switched off is not a promise the model keeps."""
+    script, requests = google
+    script += [_calls(_call_part())] * (gemini.MAX_TOOL_ROUNDS + 1)
+    assert _ask(_FakeToolbox()) == ""
+    assert len(requests) == gemini.MAX_TOOL_ROUNDS + 1
 
 
 def test_an_empty_answer_after_tools_is_left_to_the_caller(google):
@@ -244,7 +253,7 @@ def test_one_search_covers_several_muscle_groups(toolbox):
     assert list(groups) == ["Quads", "Chest", "Lats", "Abs"]
     for name, rows in groups.items():
         assert 1 <= len(rows) <= 3
-        assert all(name in r["muscles"] for r in rows), name
+        assert all(name in r["primary_muscles"] for r in rows), name
 
 
 def test_the_terminal_tools_are_the_card_tools():
@@ -257,6 +266,45 @@ def test_the_fallback_reads_the_proposal_summary(toolbox):
         {"summary": "3 buổi toàn thân", "days": [_squat_day(1)]},
     )
     assert toolbox.fallback_text().startswith("3 buổi toàn thân. ")
+
+
+def _typed_day(offset: int, day_type: str, *ids: int) -> dict:
+    exercises = [
+        {"exercise_id": i, "sets": 3, **({"duration_seconds": 30} if i == PLANK else {"reps": 10})}
+        for i in ids
+    ]
+    return {"date": _day(offset), "day_type": day_type, "exercises": exercises}
+
+
+def test_a_full_body_day_without_pull_or_core_is_sent_back(toolbox):
+    """In the eval, 0 of 3 full-body days had core; the model fixes it when told."""
+    result = toolbox.call(
+        "propose_workout_schedule", {"days": [_typed_day(1, "full_body", SQUAT, PUSH_UP)]}
+    )
+    assert "error" in result
+    assert "pull/core" in result["error"]
+    assert toolbox.attachments == []
+
+
+def test_a_full_body_day_with_every_group_is_proposed(toolbox):
+    result = toolbox.call(
+        "propose_workout_schedule",
+        {"days": [_typed_day(1, "full_body", SQUAT, PUSH_UP, LAT_PULL, PLANK)]},
+    )
+    assert "error" not in result, result
+
+
+def test_a_pull_day_needs_pulling(toolbox):
+    result = toolbox.call(
+        "propose_workout_schedule", {"days": [_typed_day(1, "pull", LAT_PULL, SQUAT, PUSH_UP)]}
+    )
+    assert "has 1 pull exercise(s), needs 3" in result["error"]
+
+
+def test_an_untyped_day_is_not_judged(toolbox):
+    day = _typed_day(1, "other", SQUAT)
+    del day["day_type"]
+    assert "error" not in toolbox.call("propose_workout_schedule", {"days": [day]})
 
 
 def test_an_invented_exercise_id_is_answered_not_kept(toolbox):
