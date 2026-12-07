@@ -1,0 +1,429 @@
+[
+ {
+  "step": "S0",
+  "label": "Bản baseline (chưa tối ưu)",
+  "cold": {
+   "requests": 10,
+   "wall_ms": 12640.201700000034,
+   "server_ms": 12622.5,
+   "db_ms": 10870.9,
+   "sql": 245,
+   "bytes": 127970,
+   "not_modified": 0
+  },
+  "warm": {
+   "requests": 10,
+   "wall_ms": 12401.197400002275,
+   "server_ms": 12386.8,
+   "db_ms": 10746.9,
+   "sql": 245,
+   "bytes": 127970,
+   "not_modified": 0
+  },
+  "screens": {
+   "Mở app": {
+    "requests": 1,
+    "wall_ms": 354.49729999527335,
+    "sql": 1,
+    "bytes": 559
+   },
+   "Home": {
+    "requests": 4,
+    "wall_ms": 1214.807499993185,
+    "sql": 8,
+    "bytes": 14746
+   },
+   "Danh sách bài tập": {
+    "requests": 2,
+    "wall_ms": 684.2831000030856,
+    "sql": 9,
+    "bytes": 20130
+   },
+   "Lịch tập (48 bài)": {
+    "requests": 1,
+    "wall_ms": 8223.668699996779,
+    "sql": 196,
+    "bytes": 73440
+   },
+   "Tìm món ăn": {
+    "requests": 1,
+    "wall_ms": 1686.202900003991,
+    "sql": 27,
+    "bytes": 17731
+   },
+   "Nhật ký ăn": {
+    "requests": 1,
+    "wall_ms": 534.8653000037302,
+    "sql": 4,
+    "bytes": 1364
+   }
+  },
+  "same_urls": 0
+ },
+ {
+  "step": "S1",
+  "label": "+ Kiểm tra token tại chỗ",
+  "cold": {
+   "requests": 10,
+   "wall_ms": 12758.141899998009,
+   "server_ms": 12745.3,
+   "db_ms": 11999.800000000001,
+   "sql": 245,
+   "bytes": 127969,
+   "not_modified": 0
+  },
+  "warm": {
+   "requests": 10,
+   "wall_ms": 12771.349599985115,
+   "server_ms": 12756.400000000001,
+   "db_ms": 12021.1,
+   "sql": 245,
+   "bytes": 127969,
+   "not_modified": 0
+  },
+  "screens": {
+   "Mở app": {
+    "requests": 1,
+    "wall_ms": 125.69110000185901,
+    "sql": 1,
+    "bytes": 558
+   },
+   "Home": {
+    "requests": 4,
+    "wall_ms": 740.0074999895878,
+    "sql": 8,
+    "bytes": 14746
+   },
+   "Danh sách bài tập": {
+    "requests": 2,
+    "wall_ms": 652.5204999925336,
+    "sql": 9,
+    "bytes": 20130
+   },
+   "Lịch tập (48 bài)": {
+    "requests": 1,
+    "wall_ms": 9674.206600000616,
+    "sql": 196,
+    "bytes": 73440
+   },
+   "Tìm món ăn": {
+    "requests": 1,
+    "wall_ms": 1272.2711999958847,
+    "sql": 27,
+    "bytes": 17731
+   },
+   "Nhật ký ăn": {
+    "requests": 1,
+    "wall_ms": 303.0134000000544,
+    "sql": 4,
+    "bytes": 1364
+   }
+  },
+  "same_urls": 0
+ },
+ {
+  "step": "S2",
+  "label": "+ URL ảnh ổn định 24 giờ",
+  "cold": {
+   "requests": 10,
+   "wall_ms": 11434.446400002344,
+   "server_ms": 11420.8,
+   "db_ms": 10767.1,
+   "sql": 245,
+   "bytes": 127969,
+   "not_modified": 0
+  },
+  "warm": {
+   "requests": 10,
+   "wall_ms": 11470.03899999254,
+   "server_ms": 11456.2,
+   "db_ms": 10773.800000000001,
+   "sql": 245,
+   "bytes": 127969,
+   "not_modified": 0
+  },
+  "screens": {
+   "Mở app": {
+    "requests": 1,
+    "wall_ms": 142.1582999973907,
+    "sql": 1,
+    "bytes": 558
+   },
+   "Home": {
+    "requests": 4,
+    "wall_ms": 719.8569999964093,
+    "sql": 8,
+    "bytes": 14746
+   },
+   "Danh sách bài tập": {
+    "requests": 2,
+    "wall_ms": 637.7417999974568,
+    "sql": 9,
+    "bytes": 20130
+   },
+   "Lịch tập (48 bài)": {
+    "requests": 1,
+    "wall_ms": 8274.066599995422,
+    "sql": 196,
+    "bytes": 73440
+   },
+   "Tìm món ăn": {
+    "requests": 1,
+    "wall_ms": 1442.6333000010345,
+    "sql": 27,
+    "bytes": 17731
+   },
+   "Nhật ký ăn": {
+    "requests": 1,
+    "wall_ms": 249.27270000625867,
+    "sql": 4,
+    "bytes": 1364
+   }
+  },
+  "same_urls": 16
+ },
+ {
+  "step": "S3",
+  "label": "+ Gộp truy vấn (bỏ N+1)",
+  "cold": {
+   "requests": 10,
+   "wall_ms": 2583.381000018562,
+   "server_ms": 2569.3999999999996,
+   "db_ms": 2042.6999999999998,
+   "sql": 33,
+   "bytes": 127962,
+   "not_modified": 0
+  },
+  "warm": {
+   "requests": 10,
+   "wall_ms": 2541.1457999798586,
+   "server_ms": 2526.9,
+   "db_ms": 2012.1999999999998,
+   "sql": 33,
+   "bytes": 127962,
+   "not_modified": 0
+  },
+  "screens": {
+   "Mở app": {
+    "requests": 1,
+    "wall_ms": 150.03770000475924,
+    "sql": 1,
+    "bytes": 558
+   },
+   "Home": {
+    "requests": 4,
+    "wall_ms": 745.7255000044825,
+    "sql": 8,
+    "bytes": 14746
+   },
+   "Danh sách bài tập": {
+    "requests": 2,
+    "wall_ms": 641.831099994306,
+    "sql": 9,
+    "bytes": 20130
+   },
+   "Lịch tập (48 bài)": {
+    "requests": 1,
+    "wall_ms": 427.23479999403935,
+    "sql": 8,
+    "bytes": 73436
+   },
+   "Tìm món ăn": {
+    "requests": 1,
+    "wall_ms": 368.3579999997164,
+    "sql": 3,
+    "bytes": 17728
+   },
+   "Nhật ký ăn": {
+    "requests": 1,
+    "wall_ms": 248.91899999784073,
+    "sql": 4,
+    "bytes": 1364
+   }
+  },
+  "same_urls": 16
+ },
+ {
+  "step": "S4",
+  "label": "+ Nén gzip và ETag/304",
+  "cold": {
+   "requests": 10,
+   "wall_ms": 2900.530000013532,
+   "server_ms": 2887.1,
+   "db_ms": 2303.1,
+   "sql": 33,
+   "bytes": 18675,
+   "not_modified": 0
+  },
+  "warm": {
+   "requests": 10,
+   "wall_ms": 2940.8141000021715,
+   "server_ms": 2927.7000000000003,
+   "db_ms": 2330.1000000000004,
+   "sql": 33,
+   "bytes": 1730,
+   "not_modified": 10
+  },
+  "screens": {
+   "Mở app": {
+    "requests": 1,
+    "wall_ms": 164.89360000559827,
+    "sql": 1,
+    "bytes": 625
+   },
+   "Home": {
+    "requests": 4,
+    "wall_ms": 840.0694000083604,
+    "sql": 8,
+    "bytes": 2159
+   },
+   "Danh sách bài tập": {
+    "requests": 2,
+    "wall_ms": 732.5755000056233,
+    "sql": 9,
+    "bytes": 4073
+   },
+   "Lịch tập (48 bài)": {
+    "requests": 1,
+    "wall_ms": 504.3292999980622,
+    "sql": 8,
+    "bytes": 7636
+   },
+   "Tìm món ăn": {
+    "requests": 1,
+    "wall_ms": 363.50120000133757,
+    "sql": 3,
+    "bytes": 3481
+   },
+   "Nhật ký ăn": {
+    "requests": 1,
+    "wall_ms": 296.71650000091176,
+    "sql": 4,
+    "bytes": 701
+   }
+  },
+  "same_urls": 20
+ },
+ {
+  "step": "S5",
+  "label": "+ Gộp 4 request Home thành /home",
+  "cold": {
+   "requests": 7,
+   "wall_ms": 2097.8709000046365,
+   "server_ms": 2087.0,
+   "db_ms": 1722.6999999999998,
+   "sql": 30,
+   "bytes": 17728,
+   "not_modified": 0
+  },
+  "warm": {
+   "requests": 7,
+   "wall_ms": 2176.064300001599,
+   "server_ms": 2166.3,
+   "db_ms": 1795.4,
+   "sql": 30,
+   "bytes": 1210,
+   "not_modified": 7
+  },
+  "screens": {
+   "Mở app": {
+    "requests": 1,
+    "wall_ms": 123.22480000148062,
+    "sql": 1,
+    "bytes": 624
+   },
+   "Home": {
+    "requests": 1,
+    "wall_ms": 350.70119999727467,
+    "sql": 5,
+    "bytes": 1208
+   },
+   "Danh sách bài tập": {
+    "requests": 2,
+    "wall_ms": 626.8573000052129,
+    "sql": 9,
+    "bytes": 4080
+   },
+   "Lịch tập (48 bài)": {
+    "requests": 1,
+    "wall_ms": 419.89489999832585,
+    "sql": 8,
+    "bytes": 7641
+   },
+   "Tìm món ăn": {
+    "requests": 1,
+    "wall_ms": 331.19739999528974,
+    "sql": 3,
+    "bytes": 3474
+   },
+   "Nhật ký ăn": {
+    "requests": 1,
+    "wall_ms": 242.85279999457998,
+    "sql": 4,
+    "bytes": 701
+   }
+  },
+  "same_urls": 20
+ },
+ {
+  "step": "S6",
+  "label": "+ Chỉ ping DB khi kết nối rảnh",
+  "cold": {
+   "requests": 7,
+   "wall_ms": 1843.487499987532,
+   "server_ms": 1830.2,
+   "db_ms": 1759.4,
+   "sql": 30,
+   "bytes": 17729,
+   "not_modified": 0
+  },
+  "warm": {
+   "requests": 7,
+   "wall_ms": 1808.5422000003746,
+   "server_ms": 1799.3,
+   "db_ms": 1727.6,
+   "sql": 30,
+   "bytes": 1209,
+   "not_modified": 7
+  },
+  "screens": {
+   "Mở app": {
+    "requests": 1,
+    "wall_ms": 99.93029999895953,
+    "sql": 1,
+    "bytes": 623
+   },
+   "Home": {
+    "requests": 1,
+    "wall_ms": 249.86259999423055,
+    "sql": 5,
+    "bytes": 1208
+   },
+   "Danh sách bài tập": {
+    "requests": 2,
+    "wall_ms": 548.5235999949509,
+    "sql": 9,
+    "bytes": 4075
+   },
+   "Lịch tập (48 bài)": {
+    "requests": 1,
+    "wall_ms": 447.5878000012017,
+    "sql": 8,
+    "bytes": 7646
+   },
+   "Tìm món ăn": {
+    "requests": 1,
+    "wall_ms": 239.94169999787118,
+    "sql": 3,
+    "bytes": 3476
+   },
+   "Nhật ký ăn": {
+    "requests": 1,
+    "wall_ms": 243.94329999631736,
+    "sql": 4,
+    "bytes": 701
+   }
+  },
+  "same_urls": 20
+ }
+]
