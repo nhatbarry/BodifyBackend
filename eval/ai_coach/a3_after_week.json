@@ -1,0 +1,82 @@
+{
+  "week_schedule": {
+    "kind": "eval",
+    "total_ms": 2734.9,
+    "context_ms": 451.9,
+    "model_ms": 2176.2,
+    "tool_ms": 0.0,
+    "rounds": 1,
+    "prompt_tokens": 2741,
+    "output_tokens": 222,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 2176.2,
+        "first_byte_ms": 1646.1,
+        "prompt": 2741,
+        "out": 222,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 2204.7,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [],
+    "reply": "Chào Phương Anh, lịch tập tuần tới của bạn như sau:\n\n*   **Thứ Ba (08/12):** Kéo Xô Cáp, Row Tạ Đơn Một Tay, Gập Bụng Toàn Thân.\n*   **Thứ Tư (09/12):** Nghỉ ngơi.\n*   **Thứ Năm (10/12):** Squat Với Tạ Đơn, Hít Đất Chân Kê Cao, Romanian Deadlift.\n*   **Thứ Sáu (11/12):** Kéo Xô Cáp Cầm Hẹp, Row Cáp Ngồi, Co Gối Nằm Sàn.\n*   **Thứ Bảy (12/12):** Nghỉ ngơi.\n*   **Chủ Nhật (13/12):** Lunge Với Tạ Đơn, Chống Đẩy Cầm Hẹp, Plank.\n\nChúc bạn có những buổi tập hiệu quả để đạt mục tiêu tăng cơ nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Tuần tới tôi có lịch tập gì?"
+  },
+  "today_workout": {
+    "kind": "eval",
+    "total_ms": 2055.7,
+    "context_ms": 441.1,
+    "model_ms": 1450.8,
+    "tool_ms": 59.4,
+    "rounds": 1,
+    "prompt_tokens": 2739,
+    "output_tokens": 63,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1450.8,
+        "first_byte_ms": 1406.2,
+        "prompt": 2739,
+        "out": 63,
+        "cached": 0,
+        "tools": [
+          "show_exercises"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "show_exercises",
+        "args": {
+          "reason": "Lịch tập hôm nay của bạn gồm Squat Kiểu Goblet Với Tạ Đơn, Chống Đẩy (Push Up) và Nâng Chân Nằm Sàn.",
+          "exercise_ids": [
+            510,
+            216,
+            4
+          ]
+        },
+        "result_size": 12,
+        "empty": false
+      }
+    ],
+    "reply": "Đây là các bài tập mình gợi ý: Lịch tập hôm nay của bạn gồm Squat Kiểu Goblet Với Tạ Đơn, Chống Đẩy (Push Up) và Nâng Chân Nằm Sàn.",
+    "score": {
+      "has_schedule": false,
+      "cards": 3,
+      "expected_ok": true
+    },
+    "question": "Hôm nay tôi tập gì?"
+  }
+}

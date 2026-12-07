@@ -140,47 +140,82 @@ def _plan_lines(db: Session, user_id: uuid.UUID, language: str) -> list[str]:
 
     lines = [f"- Giáo án đang theo: {plan.name}" + (f" (mục tiêu: {plan.goal})" if plan.goal else "")]
 
-    # What is on for today, which is the single most useful fact when the user
-    # asks "hôm nay tập gì".
-    today = db.scalar(
-        select(WorkoutDay)
-        .join(Schedule, Schedule.workout_day_id == WorkoutDay.workout_day_id)
-        .where(
-            WorkoutDay.plan_id == plan.plan_id,
-            Schedule.scheduled_date == date.today(),
-        )
-        .limit(1)
-    )
-    if today is None:
+    # What is on this week, in one query. "Hôm nay tập gì" and "tuần này tập
+    # gì" are the commonest questions; the second used to cost a get_schedule
+    # round (1.5-2 s) every time it was asked.
+    days = _planned_days(db, plan.plan_id, language)
+    today = date.today()
+    entry = days.get(today)
+    if entry is None:
         lines.append("- Hôm nay: không có buổi nào được xếp lịch")
-    elif today.is_rest_day:
+    elif entry == REST:
         lines.append("- Hôm nay: ngày nghỉ theo giáo án")
     else:
         # The exercises, not the day's name. Days created from the calendar
         # are named with the ISO date, which is an identifier and not a label -
         # the coach was reading that back as "buổi 2026-09-14" and then saying
         # it did not know what the user was training.
-        lines.append(f"- Hôm nay: {_day_exercises(db, today, language)}")
+        lines.append(f"- Hôm nay: {entry}")
 
+    upcoming = [
+        f"{_WEEKDAYS[d.weekday()]} {d:%d/%m}: {days[d]}"
+        for d in sorted(days)
+        if d > today
+    ]
+    lines.append(
+        f"- {WEEK_DAYS - 1} ngày tới: "
+        + ("; ".join(upcoming) if upcoming else "chưa xếp lịch")
+    )
     return lines
 
 
-def _day_exercises(db: Session, day: WorkoutDay, language: str) -> str:
-    """The exercises scheduled for one day, named in the user's language."""
-    translation = best_translation(language)
-    names = db.execute(
-        select(translation.c.name)
-        .join(
-            WorkoutExercise,
-            WorkoutExercise.exercise_id == translation.c.exercise_id,
-        )
-        .where(WorkoutExercise.workout_day_id == day.workout_day_id)
-        .order_by(WorkoutExercise.exercise_order)
-    ).scalars().all()
+REST = "nghỉ"
+WEEK_DAYS = 7
+_WEEKDAYS = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
 
-    if not names:
-        return f"buổi \"{day.name}\" (chưa có bài nào)"
-    return ", ".join(n for n in names if n)
+
+def _planned_days(db: Session, plan_id: int, language: str) -> dict[date, str]:
+    """Today and the next six days of the plan: exercise names, or rest.
+
+    Each name carries its catalog id (`#510`) so the coach can put the day's
+    exercises on cards with show_exercises at once; without them it searched
+    the catalog for names it had just been handed (a round, ~1.5 s)."""
+    today = date.today()
+    translation = best_translation(language)
+    rows = db.execute(
+        select(
+            Schedule.scheduled_date,
+            WorkoutDay.is_rest_day,
+            WorkoutDay.name,
+            translation.c.name,
+            WorkoutExercise.exercise_id,
+        )
+        .join(WorkoutDay, WorkoutDay.workout_day_id == Schedule.workout_day_id)
+        .outerjoin(WorkoutExercise, WorkoutExercise.workout_day_id == WorkoutDay.workout_day_id)
+        .outerjoin(translation, translation.c.exercise_id == WorkoutExercise.exercise_id)
+        .where(
+            WorkoutDay.plan_id == plan_id,
+            Schedule.scheduled_date >= today,
+            Schedule.scheduled_date < today + timedelta(days=WEEK_DAYS),
+        )
+        .order_by(Schedule.scheduled_date, WorkoutExercise.exercise_order)
+    ).all()
+
+    names: dict[date, list[str]] = {}
+    day_names: dict[date, str] = {}
+    rest: set[date] = set()
+    for on_date, is_rest, day_name, exercise, exercise_id in rows:
+        day_names.setdefault(on_date, day_name)
+        if is_rest:
+            rest.add(on_date)
+        names.setdefault(on_date, [])
+        if exercise_id is not None:
+            names[on_date].append(f"{exercise or 'bài'} #{exercise_id}")
+    return {
+        d: REST if d in rest
+        else (", ".join(n) if n else f'buổi "{day_names[d]}" (chưa có bài nào)')
+        for d, n in names.items()
+    }
 
 
 def _record_lines(

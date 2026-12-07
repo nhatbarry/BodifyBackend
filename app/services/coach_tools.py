@@ -239,6 +239,10 @@ class CoachToolbox:
             "câu) cho người dùng NGAY TRONG CÙNG lượt gọi công cụ đó.\n"
             "- Gọi nhiều công cụ trong cùng một lượt khi chúng không phụ thuộc "
             "nhau.\n"
+            "- Lịch hôm nay và 6 ngày tới đã có trong DỮ LIỆU NGƯỜI DÙNG: trả "
+            "lời thẳng từ đó. Chỉ gọi get_schedule khi cần ngày ngoài khoảng "
+            "đó, số set/rep mục tiêu, hoặc các buổi đã tập. Số sau dấu # là "
+            "exercise_id thật, dùng thẳng cho show_exercises, không cần tìm lại.\n"
             "- Để chọn bài cho nhiều nhóm cơ, gọi search_exercises MỘT lần với "
             "muscle_groups (vd. chân: Quads, Glutes, Hamstrings; đẩy: Chest, "
             "Shoulders, Triceps; kéo: Lats, Upper Back, Biceps; core: Abs, "
@@ -466,7 +470,9 @@ class CoachToolbox:
         suggestion = next((a for a in self.attachments if a["type"] == "exercises"), None)
         if suggestion is not None:
             if suggestion.get("reason"):
-                return f"Đây là các bài tập mình gợi ý: {suggestion['reason'].rstrip('.')}."
+                # The model's own line, in the user's language; prefixing it
+                # read as "Here are my suggestions: Today you have ...".
+                return suggestion["reason"]
             return "Đây là các bài tập mình gợi ý."
         return "Mình chưa có câu trả lời, bạn hỏi lại giúp mình nhé."
 

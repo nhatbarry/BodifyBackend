@@ -13,7 +13,7 @@ point, since it lets us read exactly what was handed to it.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -171,6 +171,35 @@ def test_today_lists_the_exercises_not_the_days_name(
     # Exercise 1 is Bench Press in the seeded catalog; whatever it is called,
     # the line has to name something the user would recognise.
     assert len(line) > len("- Hôm nay: ") + 3
+
+
+def test_the_coming_week_is_in_the_context_with_ids(
+    client: TestClient, owner, plan_with_day, captured
+):
+    """"Tuần này tập gì" used to cost a get_schedule round; the ids let the
+    coach draw the day's cards without searching for them again."""
+    plan_id = plan_with_day["plan"]["plan_id"]
+    client.put(f"{API}/workout-plans/{plan_id}/active", headers=owner, json={"is_active": True})
+    tomorrow = date.today() + timedelta(days=1)
+    after = date.today() + timedelta(days=2)
+    put = client.put(
+        f"{API}/workout-plans/{plan_id}/dates/{tomorrow.isoformat()}/exercises",
+        headers=owner,
+        json={"exercise_ids": [526]},
+    )
+    assert put.status_code == 200, put.text
+    rest = client.put(
+        f"{API}/workout-plans/{plan_id}/dates/{after.isoformat()}/rest",
+        headers=owner,
+        json={"is_rest_day": True},
+    )
+    assert rest.status_code == 200, rest.text
+
+    _ask(client, owner)
+    line = next(l for l in captured[-1].splitlines() if l.startswith("- 6 ngày tới:"))
+
+    assert f"{tomorrow:%d/%m}: " in line and "#526" in line
+    assert f"{after:%d/%m}: nghỉ" in line
 
 
 # ============================================================

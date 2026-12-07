@@ -1,0 +1,138 @@
+{
+  "week_schedule": {
+    "kind": "eval",
+    "total_ms": 4740.6,
+    "context_ms": 508.4,
+    "model_ms": 2710.0,
+    "tool_ms": 1416.3,
+    "rounds": 2,
+    "prompt_tokens": 5553,
+    "output_tokens": 295,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1496.0,
+        "first_byte_ms": 1439.0,
+        "prompt": 2421,
+        "out": 44,
+        "cached": 0,
+        "tools": [
+          "get_schedule"
+        ]
+      },
+      {
+        "ms": 1214.1,
+        "first_byte_ms": 609.3,
+        "prompt": 3132,
+        "out": 251,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 4135.8,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "get_schedule",
+        "args": {
+          "from_date": "2026-12-07",
+          "to_date": "2026-12-13"
+        },
+        "result_size": 1796,
+        "empty": false
+      }
+    ],
+    "reply": "Lịch tập tuần tới của bạn trong giáo án Bulking như sau:\n\n*   **Hôm nay (7/12):** Squat Kiểu Goblet Với Tạ Đơn, Chống Đẩy, Nâng Chân Nằm Sàn.\n*   **Thứ Hai (8/12):** Kéo Xô Cáp, Row Tạ Đơn Một Tay, Gập Bụng Toàn Thân.\n*   **Thứ Ba (9/12):** Nghỉ.\n*   **Thứ Tư (10/12):** Squat Với Tạ Đơn, Hít Đất Chân Kê Cao, Romanian Deadlift.\n*   **Thứ Năm (11/12):** Kéo Xô Cáp Cầm Hẹp, Row Cáp Ngồi, Co Gối Nằm Sàn.\n*   **Thứ Sáu (12/12):** Nghỉ.\n*   **Thứ Bảy (13/12):** Lunge Với Tạ Đơn, Chống Đẩy Cầm Hẹp, Plank.\n\nChúc bạn có những buổi tập hiệu quả!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Tuần tới tôi có lịch tập gì?"
+  },
+  "today_workout": {
+    "kind": "eval",
+    "total_ms": 3485.7,
+    "context_ms": 482.6,
+    "model_ms": 2106.8,
+    "tool_ms": 791.6,
+    "rounds": 2,
+    "prompt_tokens": 5781,
+    "output_tokens": 148,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1085.4,
+        "first_byte_ms": 958.4,
+        "prompt": 2419,
+        "out": 68,
+        "cached": 0,
+        "tools": [
+          "search_exercises",
+          "search_exercises",
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1021.3,
+        "first_byte_ms": 965.8,
+        "prompt": 3362,
+        "out": 80,
+        "cached": 0,
+        "tools": [
+          "show_exercises"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "query": "Squat Kiểu Goblet Với Tạ Đơn"
+        },
+        "result_size": 317,
+        "empty": false
+      },
+      {
+        "name": "search_exercises",
+        "args": {
+          "query": "Chống Đẩy"
+        },
+        "result_size": 2127,
+        "empty": false
+      },
+      {
+        "name": "search_exercises",
+        "args": {
+          "query": "Nâng Chân Nằm Sàn"
+        },
+        "result_size": 238,
+        "empty": false
+      },
+      {
+        "name": "show_exercises",
+        "args": {
+          "exercise_ids": [
+            510,
+            216,
+            4
+          ],
+          "reason": "Đây là các bài tập trong lịch trình hôm nay của bạn. Squat Kiểu Goblet Với Tạ Đơn, Chống Đẩy (Push Up) và Nâng Chân Nằm Sàn đều có thể đếm rep bằng camera."
+        },
+        "result_size": 12,
+        "empty": false
+      }
+    ],
+    "reply": "Đây là các bài tập mình gợi ý: Đây là các bài tập trong lịch trình hôm nay của bạn. Squat Kiểu Goblet Với Tạ Đơn, Chống Đẩy (Push Up) và Nâng Chân Nằm Sàn đều có thể đếm rep bằng camera.",
+    "score": {
+      "has_schedule": false,
+      "cards": 3,
+      "expected_ok": true
+    },
+    "question": "Hôm nay tôi tập gì?"
+  }
+}

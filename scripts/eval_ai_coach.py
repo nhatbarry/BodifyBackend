@@ -52,6 +52,7 @@ QUESTIONS = [
     ("squat_progress", "Bài squat của tôi tiến bộ thế nào rồi?", "text"),
     ("nutrition_7d", "7 ngày qua tôi ăn uống thế nào so với mục tiêu?", "text"),
     ("rest_between_sets", "Tôi nên nghỉ bao lâu giữa các hiệp?", "text"),
+    ("today_workout", "Hôm nay tôi tập gì?", "text"),
 ]
 
 CATEGORIES = coach_tools.MOVEMENT_GROUPS
@@ -115,8 +116,31 @@ def _score(db, expect: str, attachments: list[dict]) -> dict:
     return result
 
 
-async def _ask(user_id: str, question: str, expect: str) -> dict:
+# Exercises for the temporary week of --with-week: legs+push, pull, rest, ...
+WEEK = [[510, 216, 4], [400, 447, 12], None, [506, 373, 324], [399, 448, 20], None, [513, 171, 8]]
+
+
+def _seed_week(db, user_id) -> None:
+    """Puts a week on the user's active plan inside the eval's transaction,
+    through the calendar's own service; rolled back with everything else."""
+    from datetime import date, timedelta
+
+    from app.models.workout_plans import WorkoutPlan
+    from app.services.workout_dates import replace_date_exercises, set_date_rest_day
+
+    plan = db.scalar(select(WorkoutPlan).where(WorkoutPlan.user_id == user_id, WorkoutPlan.is_active.is_(True)))
+    for offset, ids in enumerate(WEEK):
+        on = date.today() + timedelta(days=offset)
+        if ids:
+            replace_date_exercises(db, plan, user_id, on, ids)
+        else:
+            set_date_rest_day(db, plan, user_id, on, True)
+
+
+async def _ask(user_id: str, question: str, expect: str, with_week: bool = False) -> dict:
     db = SessionLocal()
+    if with_week:
+        _seed_week(db, user_id)
     tool_errors: list[str] = []
     tool_log: list[dict] = []
     try:
@@ -183,7 +207,9 @@ async def _ask(user_id: str, question: str, expect: str) -> dict:
         db.close()
 
 
-async def run(label: str, only: list[str] | None, user: str | None, pause: float) -> None:
+async def run(
+    label: str, only: list[str] | None, user: str | None, pause: float, with_week: bool = False
+) -> None:
     db = SessionLocal()
     user_id = uuid.UUID(user) if user else _default_user(db)
     db.close()
@@ -201,7 +227,7 @@ async def run(label: str, only: list[str] | None, user: str | None, pause: float
         out = None
         for attempt in range(3):
             try:
-                out = await _ask(user_id, question, expect)
+                out = await _ask(user_id, question, expect, with_week)
                 break
             except AiCoachQuotaExceeded:
                 # The free tier's per-minute allowance refills; the daily one
@@ -274,13 +300,14 @@ def main() -> None:
     parser.add_argument("--user")
     parser.add_argument("--pause", type=float, default=3.0)
     parser.add_argument("--compare", nargs="+")
+    parser.add_argument("--with-week", action="store_true", help="a planned week, rolled back")
     args = parser.parse_args()
     if args.compare:
         compare(args.compare)
     else:
         if not args.label:
             parser.error("--label is required")
-        asyncio.run(run(args.label, args.only, args.user, args.pause))
+        asyncio.run(run(args.label, args.only, args.user, args.pause, args.with_week))
 
 
 if __name__ == "__main__":
