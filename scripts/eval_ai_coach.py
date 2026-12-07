@@ -123,6 +123,7 @@ def _score(db, expect: str, attachments: list[dict]) -> dict:
 async def _ask(user_id: str, question: str, expect: str) -> dict:
     db = SessionLocal()
     tool_errors: list[str] = []
+    tool_log: list[dict] = []
     try:
         with ai_trace.trace("eval") as trace:
             with ai_trace.timed("context_ms"):
@@ -133,6 +134,14 @@ async def _ask(user_id: str, question: str, expect: str) -> dict:
 
             def call(name: str, args: dict) -> dict:
                 out = original_call(name, args)
+                tool_log.append({
+                    "name": name,
+                    "args": args,
+                    "result_size": len(json.dumps(out, ensure_ascii=False)),
+                    "empty": out in ({"results": []},) or (
+                        "by_muscle_group" in out and not any(out["by_muscle_group"].values())
+                    ),
+                })
                 if isinstance(out, dict) and "error" in out:
                     tool_errors.append(f"{name}: {out['error']}")
                 return out
@@ -168,6 +177,7 @@ async def _ask(user_id: str, question: str, expect: str) -> dict:
             **summary,
             "error": error,
             "tool_errors": tool_errors,
+            "tool_log": tool_log,
             "reply": reply or toolbox.fallback_text(),
             "score": _score(db, expect, toolbox.attachments),
         }

@@ -82,6 +82,9 @@ from app.services.workout_dates import (
 # Rows one search hands the model. Enough to choose from; every row is tokens
 # on every later round of the same answer.
 MAX_SEARCH_RESULTS = 10
+# Per group when one search covers several muscle groups, and how many groups.
+PER_GROUP_DEFAULT = 4
+MAX_GROUPS = 8
 MAX_SUGGESTED = 8
 
 # How far ahead a proposal may reach. Four weeks is a training block; past
@@ -191,6 +194,13 @@ class CoachToolbox:
         self.attachments: list[dict] = []
         self._declarations: list[dict] | None = None
 
+    # Tools whose result is a card the user reads, not data the model needs
+    # back. When a round calls only these and they succeed, the answer is done:
+    # the eval showed the round after them was always one line - "xem thẻ bên
+    # dưới" - at 1.4-1.8 s each. The model is told to write its words in the
+    # same turn as the call (`guide`), and `fallback_text` covers it if not.
+    terminal = frozenset({"show_exercises", "propose_workout_schedule"})
+
     # ---- what the model is told -----------------------------------------
 
     @property
@@ -204,13 +214,24 @@ class CoachToolbox:
             "không bao giờ tự nghĩ ra exercise_id.\n"
             "- Khi gợi ý bài tập cụ thể, gọi show_exercises để người dùng thấy "
             "thẻ bài tập và bấm vào xem chi tiết.\n"
-            "- Khi người dùng muốn lên/xếp/đổi lịch tập, xem lịch hiện có bằng "
-            "get_schedule rồi gọi propose_workout_schedule. Đề xuất KHÔNG tự "
-            "ghi vào lịch: hãy nói người dùng xem thẻ đề xuất và bấm \"Áp dụng\". "
-            "Không bao giờ nói là đã lưu lịch.\n"
-            "- Một buổi tập toàn thân cần đủ chân, đẩy (ngực/vai), kéo (lưng) "
-            "và core: tìm riêng từng nhóm cơ bằng search_exercises rồi mới "
-            "chọn, đừng lấy cả buổi từ một lần tìm. Mỗi buổi 4-6 bài.\n"
+            "- Khi người dùng muốn lên/xếp/đổi lịch tập, gọi "
+            "propose_workout_schedule. Đề xuất KHÔNG tự ghi vào lịch: hãy nói "
+            "người dùng xem thẻ đề xuất và bấm \"Áp dụng\". Không bao giờ nói "
+            "là đã lưu lịch. Thẻ lịch đã hiện các bài tập, đừng gọi thêm "
+            "show_exercises cho cùng các bài đó.\n"
+            "- show_exercises và propose_workout_schedule là bước CUỐI: sau "
+            "chúng bạn không còn lượt nào nữa. Hãy viết câu trả lời ngắn (1-3 "
+            "câu) cho người dùng NGAY TRONG CÙNG lượt gọi công cụ đó.\n"
+            "- Gọi nhiều công cụ trong cùng một lượt khi chúng không phụ thuộc "
+            "nhau.\n"
+            "- Để chọn bài cho nhiều nhóm cơ, gọi search_exercises MỘT lần với "
+            "muscle_groups (vd. chân: Quads, Glutes, Hamstrings; đẩy: Chest, "
+            "Shoulders, Triceps; kéo: Lats, Upper Back, Biceps; core: Abs, "
+            "Obliques).\n"
+            "- Mỗi buổi 4-6 bài. Buổi toàn thân PHẢI có ít nhất một bài chân, "
+            "một bài đẩy, một bài kéo và một bài core. Buổi đẩy/kéo/chân có "
+            "4-6 bài của đúng nhóm đó. Các buổi trong tuần nên đổi bài khác "
+            "nhau khi có thể, đừng lặp y hệt.\n"
             f"- Không xếp quá {MAX_CONSECUTIVE_REST_DAYS} ngày nghỉ liên tiếp; "
             "chỉ xếp từ hôm nay trở đi, tối đa "
             f"{PROPOSAL_HORIZON_DAYS} ngày tới.\n"
@@ -243,7 +264,8 @@ class CoachToolbox:
                 "description": (
                     "Search the exercise catalog. Returns ids, names, the "
                     "muscles and equipment each one uses, how it is tracked, "
-                    "and whether the app's camera can count its reps."
+                    "and whether the app's camera can count its reps. With "
+                    "muscle_groups, returns results grouped per muscle group."
                 ),
                 "parameters": {
                     "type": "object",
@@ -253,6 +275,15 @@ class CoachToolbox:
                             "description": "Words in the exercise name, any language, e.g. 'squat', 'đẩy ngực'.",
                         },
                         "muscle_group": {"type": "string", "enum": muscles},
+                        "muscle_groups": {
+                            "type": "array",
+                            "items": {"type": "string", "enum": muscles},
+                            "description": (
+                                "Several muscle groups in one call; results come "
+                                "back per group, `limit` each (default "
+                                f"{PER_GROUP_DEFAULT}). Use instead of one call per group."
+                            ),
+                        },
                         "equipment": {"type": "string", "enum": equipment},
                         "experience_level": {
                             "type": "string",
@@ -398,9 +429,14 @@ class CoachToolbox:
 
     def fallback_text(self) -> str:
         """What the answer says when the model wrote nothing after its tools."""
-        if any(a["type"] == "schedule" for a in self.attachments):
-            return "Mình đã soạn lịch tập bên dưới. Xem lại rồi bấm \"Áp dụng\" nếu ổn nhé."
-        if self.attachments:
+        schedule = next((a for a in self.attachments if a["type"] == "schedule"), None)
+        if schedule is not None:
+            lead = f"{schedule['summary'].rstrip('.')}. " if schedule.get("summary") else ""
+            return f"{lead}Mình đã soạn lịch tập bên dưới. Xem lại rồi bấm \"Áp dụng\" nếu ổn nhé."
+        suggestion = next((a for a in self.attachments if a["type"] == "exercises"), None)
+        if suggestion is not None:
+            if suggestion.get("reason"):
+                return f"Đây là các bài tập mình gợi ý: {suggestion['reason'].rstrip('.')}."
             return "Đây là các bài tập mình gợi ý."
         return "Mình chưa có câu trả lời, bạn hỏi lại giúp mình nhé."
 
@@ -427,14 +463,27 @@ class CoachToolbox:
         }
 
     def search_exercises(self, args: dict) -> dict:
-        limit = args.get("limit") or 8
-        try:
-            limit = max(1, min(int(limit), MAX_SEARCH_RESULTS))
-        except (TypeError, ValueError):
-            limit = 8
+        groups = args.get("muscle_groups")
+        if isinstance(groups, list) and groups:
+            groups = list(dict.fromkeys(str(g) for g in groups))[:MAX_GROUPS]
+            per_group = self._limit(args.get("limit"), PER_GROUP_DEFAULT)
+            found = {g: self._find(args, g, per_group) for g in groups}
+            rows = {r["exercise_id"]: r for r in self._describe([e for es in found.values() for e in es])}
+            return {"by_muscle_group": {g: [rows[e.exercise_id] for e in es] for g, es in found.items()}}
 
+        exercises = self._find(args, args.get("muscle_group") or None, self._limit(args.get("limit"), 8))
+        return {"results": self._describe(exercises)}
+
+    @staticmethod
+    def _limit(value, default: int) -> int:
+        try:
+            return max(1, min(int(value or default), MAX_SEARCH_RESULTS))
+        except (TypeError, ValueError):
+            return default
+
+    def _find(self, args: dict, muscle_group: str | None, limit: int) -> list[Exercise]:
         conditions = catalog_conditions(
-            muscle_group=args.get("muscle_group") or None,
+            muscle_group=muscle_group,
             equipment=args.get("equipment") or None,
             experience_level=args.get("experience_level") or None,
         )
@@ -475,10 +524,13 @@ class CoachToolbox:
         if args.get("camera_countable"):
             conditions.append(Exercise.ai_algorithm.is_not(None))
 
-        exercises = self.db.scalars(
+        return list(self.db.scalars(
             select(Exercise).where(*conditions).order_by(*order).limit(limit)
-        ).all()
-        ids = [e.exercise_id for e in exercises]
+        ).all())
+
+    def _describe(self, exercises: list[Exercise]) -> list[dict]:
+        """The rows the model reads, for any number of exercises in 3 queries."""
+        ids = list({e.exercise_id: None for e in exercises})
         cards = self._cards(ids)
 
         muscles: dict[int, list[str]] = {}
@@ -497,20 +549,18 @@ class CoachToolbox:
         ).all():
             equipment.setdefault(exercise_id, []).append(name)
 
-        return {
-            "results": [
-                {
-                    "exercise_id": e.exercise_id,
-                    "name": cards[e.exercise_id].name if e.exercise_id in cards else None,
-                    "muscles": muscles.get(e.exercise_id, []),
-                    "equipment": equipment.get(e.exercise_id, []),
-                    "level": e.experience_level,
-                    "tracking_type": e.tracking_type,
-                    "camera_countable": e.ai_algorithm is not None,
-                }
-                for e in exercises
-            ]
-        }
+        return [
+            {
+                "exercise_id": e.exercise_id,
+                "name": cards[e.exercise_id].name if e.exercise_id in cards else None,
+                "muscles": muscles.get(e.exercise_id, []),
+                "equipment": equipment.get(e.exercise_id, []),
+                "level": e.experience_level,
+                "tracking_type": e.tracking_type,
+                "camera_countable": e.ai_algorithm is not None,
+            }
+            for e in exercises
+        ]
 
     def show_exercises(self, args: dict) -> dict:
         try:

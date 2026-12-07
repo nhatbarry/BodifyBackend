@@ -139,6 +139,10 @@ class Toolbox(Protocol):
 
     def call(self, name: str, args: dict) -> dict: ...
 
+    # Optional: names of tools that end the answer when a round calls only
+    # them and none fails (see generate_reply).
+    # terminal: frozenset[str]
+
 
 # How many times one answer may go back to the model with tool results before
 # it has to write its reply. Every round is a separate request against the same
@@ -232,6 +236,18 @@ async def generate_reply(
         contents.append(body["candidates"][0]["content"])
         with ai_trace.timed("tool_ms"):
             responses = [_function_response(tools, call) for call in calls]
+
+        # A round of only card-drawing tools that all worked is the end of the
+        # answer: what the model wrote beside the calls is the text, and the
+        # caller's fallback covers a round with none. Asking again bought one
+        # more line ("see the card below") for another full request. A tool
+        # error still goes back, so the model can fix its call.
+        terminal = getattr(tools, "terminal", frozenset())
+        if all(call.get("name") in terminal for call in calls) and not any(
+            "error" in (r["functionResponse"]["response"] or {}) for r in responses
+        ):
+            return _extract_text(body, allow_empty=True)
+
         contents.append({"role": "user", "parts": responses})
         used_tools = True
 

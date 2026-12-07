@@ -133,6 +133,59 @@ def test_an_empty_answer_after_tools_is_left_to_the_caller(google):
     assert _ask(_FakeToolbox()) == ""
 
 
+class _CardToolbox(_FakeToolbox):
+    """Search returns data; show_exercises draws a card and ends the answer."""
+
+    terminal = frozenset({"show_exercises"})
+
+    def call(self, name, args):
+        self.calls.append((name, args))
+        if name == "show_exercises" and args.get("exercise_ids") == [0]:
+            return {"error": "no such exercise id(s): [0]"}
+        return {"shown": 1} if name == "show_exercises" else super().call(name, args)
+
+
+def _with_text(body, text):
+    body["candidates"][0]["content"]["parts"].insert(0, {"text": text})
+    return body
+
+
+def test_a_card_round_ends_the_answer_without_asking_again(google):
+    """The round after a card was always "see below" - a request for nothing."""
+    script, requests = google
+    script += [
+        _calls(_call_part()),
+        _with_text(_calls(_call_part("show_exercises", {"exercise_ids": [SQUAT]})), "Thử squat nhé."),
+        _text("never asked"),
+    ]
+    assert _ask(_CardToolbox()) == "Thử squat nhé."
+    assert len(requests) == 2
+
+
+def test_a_card_round_without_words_leaves_the_text_to_the_caller(google):
+    script, requests = google
+    script += [_calls(_call_part("show_exercises", {"exercise_ids": [SQUAT]}))]
+    assert _ask(_CardToolbox()) == ""
+    assert len(requests) == 1
+
+
+def test_a_failed_card_goes_back_to_the_model(google):
+    script, requests = google
+    script += [_calls(_call_part("show_exercises", {"exercise_ids": [0]})), _text("Sửa rồi")]
+    assert _ask(_CardToolbox()) == "Sửa rồi"
+    assert len(requests) == 2
+
+
+def test_a_card_beside_a_lookup_does_not_end_the_answer(google):
+    script, requests = google
+    script += [
+        _calls(_call_part(), _call_part("show_exercises", {"exercise_ids": [SQUAT]}, "call-2")),
+        _text("Xong"),
+    ]
+    assert _ask(_CardToolbox()) == "Xong"
+    assert len(requests) == 2
+
+
 def test_an_empty_answer_without_tools_is_still_an_error(google):
     script, _ = google
     script += [_text("")]
@@ -180,6 +233,30 @@ def test_search_can_ask_for_camera_countable_only(toolbox):
     found = toolbox.call("search_exercises", {"camera_countable": True, "limit": 10})
     assert found["results"]
     assert all(r["camera_countable"] for r in found["results"])
+
+
+def test_one_search_covers_several_muscle_groups(toolbox):
+    """A full-body day used to be four searches; it is one call now."""
+    found = toolbox.call(
+        "search_exercises", {"muscle_groups": ["Quads", "Chest", "Lats", "Abs"], "limit": 3}
+    )
+    groups = found["by_muscle_group"]
+    assert list(groups) == ["Quads", "Chest", "Lats", "Abs"]
+    for name, rows in groups.items():
+        assert 1 <= len(rows) <= 3
+        assert all(name in r["muscles"] for r in rows), name
+
+
+def test_the_terminal_tools_are_the_card_tools():
+    assert coach_tools.CoachToolbox.terminal == {"show_exercises", "propose_workout_schedule"}
+
+
+def test_the_fallback_reads_the_proposal_summary(toolbox):
+    toolbox.call(
+        "propose_workout_schedule",
+        {"summary": "3 buổi toàn thân", "days": [_squat_day(1)]},
+    )
+    assert toolbox.fallback_text().startswith("3 buổi toàn thân. ")
 
 
 def test_an_invented_exercise_id_is_answered_not_kept(toolbox):

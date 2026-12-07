@@ -1,0 +1,441 @@
+{
+  "full_body_3": {
+    "kind": "eval",
+    "total_ms": 5819.7,
+    "context_ms": 505.6,
+    "model_ms": 4377.3,
+    "tool_ms": 837.4,
+    "rounds": 2,
+    "prompt_tokens": 7165,
+    "output_tokens": 383,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 2614.8,
+        "first_byte_ms": 2572.3,
+        "prompt": 2222,
+        "out": 67,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1762.5,
+        "first_byte_ms": 1710.3,
+        "prompt": 4943,
+        "out": 316,
+        "cached": 0,
+        "tools": [
+          "propose_workout_schedule"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "reply": "Lịch tập toàn thân 3 buổi/tuần giúp cải thiện cơ bắp cho mục tiêu Bulking. Mình đã soạn lịch tập bên dưới. Xem lại rồi bấm \"Áp dụng\" nếu ổn nhé.",
+    "score": {
+      "has_schedule": true,
+      "cards": 0,
+      "expected_ok": true,
+      "workout_days": [
+        {
+          "date": "2026-12-08",
+          "n": 4,
+          "covers": [
+            "legs",
+            "push"
+          ],
+          "exercises": [
+            "Squat Kiểu Goblet Với Tạ Đơn",
+            "Chống Đẩy (Push Up)",
+            "Romanian Deadlift (RDL)",
+            "Chống Đẩy Cầm Hẹp"
+          ]
+        },
+        {
+          "date": "2026-12-10",
+          "n": 4,
+          "covers": [
+            "legs",
+            "pull",
+            "push"
+          ],
+          "exercises": [
+            "Split Squat Với Tạ Đơn",
+            "Hít Đất Chân Kê Cao (Decline Push Up)",
+            "Kéo Cáp Về Cổ",
+            "Squat Kiểu Goblet Với Tạ Đơn"
+          ]
+        },
+        {
+          "date": "2026-12-12",
+          "n": 4,
+          "covers": [
+            "legs",
+            "push"
+          ],
+          "exercises": [
+            "Lunge Với Tạ Đơn",
+            "Chống Đẩy Nghiêng Cầm Ngược",
+            "Deadlift Với Tạ Đòn Lục Giác (Trap Bar Deadlift)",
+            "Chống Đẩy (Push Up)"
+          ]
+        }
+      ],
+      "days_4_to_6": 3,
+      "full_body_days": 0
+    },
+    "question": "Lên lịch tập toàn thân 3 buổi trong tuần tới cho tôi."
+  },
+  "ppl_4": {
+    "kind": "eval",
+    "total_ms": 4026.9,
+    "context_ms": 437.5,
+    "model_ms": 2634.1,
+    "tool_ms": 859.3,
+    "rounds": 2,
+    "prompt_tokens": 7115,
+    "output_tokens": 475,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 971.5,
+        "first_byte_ms": 924.2,
+        "prompt": 2232,
+        "out": 67,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1662.6,
+        "first_byte_ms": 1609.4,
+        "prompt": 4883,
+        "out": 408,
+        "cached": 0,
+        "tools": [
+          "propose_workout_schedule"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "reply": "Lịch tập 4 buổi: Đẩy, Kéo, Chân và Toàn thân cho mục tiêu tăng cơ. Mình đã soạn lịch tập bên dưới. Xem lại rồi bấm \"Áp dụng\" nếu ổn nhé.",
+    "score": {
+      "has_schedule": true,
+      "cards": 0,
+      "expected_ok": true,
+      "workout_days": [
+        {
+          "date": "2026-12-08",
+          "n": 4,
+          "covers": [
+            "push"
+          ],
+          "exercises": [
+            "Chống Đẩy (Push Up)",
+            "Hít Đất Chân Kê Cao (Decline Push Up)",
+            "Chống Đẩy Cầm Hẹp",
+            "Chống Đẩy Nghiêng Cầm Ngược"
+          ]
+        },
+        {
+          "date": "2026-12-09",
+          "n": 4,
+          "covers": [
+            "legs",
+            "pull"
+          ],
+          "exercises": [
+            "Kéo Cáp Về Cổ",
+            "Romanian Deadlift (RDL)",
+            "Rack Pull Với Tạ Đòn Lục Giác",
+            "Cuốn Tay Trước Đứng Với Tạ Đơn"
+          ]
+        },
+        {
+          "date": "2026-12-11",
+          "n": 4,
+          "covers": [
+            "legs"
+          ],
+          "exercises": [
+            "Squat Kiểu Goblet Với Tạ Đơn",
+            "Split Squat Với Tạ Đơn",
+            "Lunge Với Tạ Đơn",
+            "Squat Với Tạ Đơn"
+          ]
+        },
+        {
+          "date": "2026-12-13",
+          "n": 4,
+          "covers": [
+            "legs",
+            "pull",
+            "push"
+          ],
+          "exercises": [
+            "Chống Đẩy (Push Up)",
+            "Squat Kiểu Goblet Với Tạ Đơn",
+            "Kéo Cáp Về Cổ",
+            "Cuốn Tay Trước Đứng Với Tạ Đơn"
+          ]
+        }
+      ],
+      "days_4_to_6": 4
+    },
+    "question": "Xếp cho tôi 4 buổi trong 7 ngày tới: đẩy, kéo, chân, rồi một buổi toàn thân."
+  },
+  "back_no_gear": {
+    "kind": "eval",
+    "total_ms": 2922.3,
+    "context_ms": 437.3,
+    "model_ms": 2143.4,
+    "tool_ms": 245.5,
+    "rounds": 2,
+    "prompt_tokens": 5271,
+    "output_tokens": 76,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1025.6,
+        "first_byte_ms": 963.3,
+        "prompt": 2219,
+        "out": 19,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1117.8,
+        "first_byte_ms": 854.6,
+        "prompt": 3052,
+        "out": 57,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 2659.1,
+    "error": null,
+    "tool_errors": [],
+    "reply": "Hiện tại các bài tập lưng trong hệ thống của Bodify đều yêu cầu dụng cụ. Bạn có thể cân nhắc tập các bài Bodyweight khác để cải thiện sức mạnh tổng thể hoặc đầu tư một thanh xà đơn để tập các bài kéo hiệu quả nhất cho cơ lưng nhé.",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": false
+    },
+    "question": "Gợi ý vài bài tập lưng không cần dụng cụ."
+  },
+  "legs_camera": {
+    "kind": "eval",
+    "total_ms": 3066.7,
+    "context_ms": 434.0,
+    "model_ms": 2241.5,
+    "tool_ms": 296.6,
+    "rounds": 2,
+    "prompt_tokens": 5143,
+    "output_tokens": 100,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 818.5,
+        "first_byte_ms": 772.2,
+        "prompt": 2223,
+        "out": 25,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1423.0,
+        "first_byte_ms": 1376.8,
+        "prompt": 2920,
+        "out": 75,
+        "cached": 0,
+        "tools": [
+          "show_exercises"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "reply": "Đây là các bài tập mình gợi ý: Dưới đây là các bài tập chân có hỗ trợ đếm số lần tập bằng camera trong ứng dụng Bodify.",
+    "score": {
+      "has_schedule": false,
+      "cards": 8,
+      "expected_ok": true
+    },
+    "question": "Tôi muốn tập chân, có bài nào camera trong app đếm được không?"
+  },
+  "week_schedule": {
+    "kind": "eval",
+    "total_ms": 2513.7,
+    "context_ms": 440.2,
+    "model_ms": 1823.3,
+    "tool_ms": 155.0,
+    "rounds": 2,
+    "prompt_tokens": 4537,
+    "output_tokens": 96,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 857.5,
+        "first_byte_ms": 809.9,
+        "prompt": 2216,
+        "out": 44,
+        "cached": 0,
+        "tools": [
+          "get_schedule"
+        ]
+      },
+      {
+        "ms": 965.8,
+        "first_byte_ms": 730.1,
+        "prompt": 2321,
+        "out": 52,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 2278.1,
+    "error": null,
+    "tool_errors": [],
+    "reply": "Chào Phương Anh, hiện tại lịch tập của bạn trong tuần tới từ ngày 07/12 đến 13/12 vẫn chưa có buổi tập nào được lên lịch. Bạn có muốn mình gợi ý và xếp lịch tập cho bạn không?",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Tuần tới tôi có lịch tập gì?"
+  },
+  "squat_progress": {
+    "kind": "eval",
+    "total_ms": 3965.8,
+    "context_ms": 439.6,
+    "model_ms": 3015.6,
+    "tool_ms": 415.7,
+    "rounds": 3,
+    "prompt_tokens": 8163,
+    "output_tokens": 124,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 814.3,
+        "first_byte_ms": 760.8,
+        "prompt": 2217,
+        "out": 17,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1110.2,
+        "first_byte_ms": 1049.4,
+        "prompt": 2947,
+        "out": 20,
+        "cached": 0,
+        "tools": [
+          "get_exercise_progress"
+        ]
+      },
+      {
+        "ms": 1091.0,
+        "first_byte_ms": 793.8,
+        "prompt": 2999,
+        "out": 87,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 3668.5,
+    "error": null,
+    "tool_errors": [],
+    "reply": "Dữ liệu của bạn hiện không ghi nhận lịch sử tập luyện gần đây cho các bài tập Squat, do đó tôi chưa có thông tin về sự tiến bộ của bạn. Kỷ lục cá nhân hiện tại của bạn là Squat Kiểu Goblet Với Tạ Đơn với 9 reps và tổng khối lượng 225kg. Bạn hãy bắt đầu tập luyện để chúng ta có dữ liệu theo dõi nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Bài squat của tôi tiến bộ thế nào rồi?"
+  },
+  "nutrition_7d": {
+    "kind": "eval",
+    "total_ms": 2520.0,
+    "context_ms": 434.0,
+    "model_ms": 1857.1,
+    "tool_ms": 133.7,
+    "rounds": 2,
+    "prompt_tokens": 4528,
+    "output_tokens": 104,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 881.3,
+        "first_byte_ms": 825.4,
+        "prompt": 2220,
+        "out": 46,
+        "cached": 0,
+        "tools": [
+          "get_nutrition_summary"
+        ]
+      },
+      {
+        "ms": 975.7,
+        "first_byte_ms": 743.0,
+        "prompt": 2308,
+        "out": 58,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 2287.2,
+    "error": null,
+    "tool_errors": [],
+    "reply": "Trong 7 ngày qua, bạn chưa ghi nhận bất kỳ dữ liệu ăn uống nào trên ứng dụng, nên tôi chưa có thông tin để so sánh với mục tiêu 1.950 kcal/ngày của bạn. Bạn có muốn bắt đầu ghi lại thực đơn hôm nay không?",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "7 ngày qua tôi ăn uống thế nào so với mục tiêu?"
+  },
+  "rest_between_sets": {
+    "kind": "eval",
+    "total_ms": 1901.4,
+    "context_ms": 501.3,
+    "model_ms": 1304.5,
+    "tool_ms": 0.0,
+    "rounds": 1,
+    "prompt_tokens": 2216,
+    "output_tokens": 138,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1304.5,
+        "first_byte_ms": 840.8,
+        "prompt": 2216,
+        "out": 138,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 1437.7,
+    "error": null,
+    "tool_errors": [],
+    "reply": "Thời gian nghỉ giữa các hiệp phụ thuộc vào mục tiêu tập luyện của bạn:\n\n*   **Để tăng sức mạnh (như bài Đẩy Ngực với tạ):** Nghỉ từ 2–5 phút để cơ bắp hồi phục hoàn toàn.\n*   **Để tăng cơ (phù hợp mục tiêu Bulking của bạn):** Nghỉ từ 60–90 giây.\n*   **Để tăng sức bền:** Nghỉ ngắn hơn, khoảng 30–60 giây.\n\nVì bạn đang tập theo giáo án Bulking, hãy ưu tiên nghỉ 60–90 giây để duy trì cường độ tập luyện nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Tôi nên nghỉ bao lâu giữa các hiệp?"
+  }
+}
