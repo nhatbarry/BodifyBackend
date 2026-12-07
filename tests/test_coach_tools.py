@@ -236,7 +236,7 @@ def proposing_coach(monkeypatch):
     """A model that answers every question by proposing `next_days`."""
     state = {"days": [_squat_day(1)], "new_plan_name": None, "histories": []}
 
-    async def fake_reply(history, question, context=None, tools=None):
+    async def fake_reply(history, question, context=None, tools=None, on_event=None):
         state["histories"].append(list(history))
         args = {"days": state["days"], "summary": "Tuần chân"}
         if state["new_plan_name"]:
@@ -401,7 +401,7 @@ def test_the_model_is_reminded_what_it_proposed(client, owner, proposing_coach):
 
 
 def test_exercise_cards_come_back_with_pictures_signed(client, owner, monkeypatch):
-    async def fake_reply(history, question, context=None, tools=None):
+    async def fake_reply(history, question, context=None, tools=None, on_event=None):
         tools.call("show_exercises", {"exercise_ids": [SQUAT]})
         return "Thử bài này"
 
