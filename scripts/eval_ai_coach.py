@@ -22,6 +22,7 @@ import argparse
 import asyncio
 import json
 import sys
+import statistics
 import time
 import uuid
 from pathlib import Path
@@ -284,9 +285,9 @@ def compare(labels: list[str]) -> None:
         rs = [r for r in runs[lb].values()]
         if not rs:
             continue
-        tot = sorted(r["total_ms"] for r in rs)
+        tot = [r["total_ms"] for r in rs]
         print(
-            f"\n{lb}: {len(rs)} questions, median total {tot[len(tot) // 2] / 1000:.1f}s, "
+            f"\n{lb}: {len(rs)} questions, median total {statistics.median(tot) / 1000:.2f}s, "
             f"rounds {sum(r['rounds'] for r in rs)}, "
             f"prompt tokens {sum(r['prompt_tokens'] for r in rs)}, "
             f"ok {sum(bool(r['score']['expected_ok'] and not r['error']) for r in rs)}/{len(rs)}"

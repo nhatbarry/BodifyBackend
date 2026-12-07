@@ -1,0 +1,793 @@
+{
+  "full_body_3": {
+    "kind": "eval",
+    "total_ms": 5427.6,
+    "context_ms": 535.6,
+    "model_ms": 3656.9,
+    "tool_ms": 1148.9,
+    "rounds": 2,
+    "prompt_tokens": 8850,
+    "output_tokens": 458,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1703.3,
+        "first_byte_ms": 1652.7,
+        "prompt": 2496,
+        "out": 67,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1953.6,
+        "first_byte_ms": 1903.6,
+        "prompt": 6354,
+        "out": 391,
+        "cached": 0,
+        "tools": [
+          "propose_workout_schedule"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "muscle_groups": [
+            "Quads",
+            "Glutes",
+            "Hamstrings",
+            "Chest",
+            "Shoulders",
+            "Triceps",
+            "Lats",
+            "Upper Back",
+            "Biceps",
+            "Abs",
+            "Obliques"
+          ]
+        },
+        "result_size": 11752,
+        "empty": false
+      },
+      {
+        "name": "propose_workout_schedule",
+        "args": {
+          "days": [
+            {
+              "day_type": "full_body",
+              "date": "2026-12-09",
+              "exercises": [
+                {
+                  "reps": 10,
+                  "exercise_id": 510,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 216,
+                  "sets": 3,
+                  "reps": 12
+                },
+                {
+                  "reps": 10,
+                  "exercise_id": 400,
+                  "sets": 3
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 282,
+                  "reps": 12
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 4,
+                  "reps": 15
+                }
+              ]
+            },
+            {
+              "day_type": "full_body",
+              "date": "2026-12-11",
+              "exercises": [
+                {
+                  "exercise_id": 522,
+                  "sets": 3,
+                  "reps": 10
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 373,
+                  "reps": 10
+                },
+                {
+                  "sets": 3,
+                  "reps": 10,
+                  "exercise_id": 447
+                },
+                {
+                  "exercise_id": 324,
+                  "reps": 10,
+                  "sets": 3
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 12,
+                  "reps": 15
+                }
+              ]
+            },
+            {
+              "exercises": [
+                {
+                  "reps": 10,
+                  "exercise_id": 506,
+                  "sets": 3
+                },
+                {
+                  "reps": 10,
+                  "exercise_id": 219,
+                  "sets": 3
+                },
+                {
+                  "reps": 10,
+                  "exercise_id": 448,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 325,
+                  "reps": 12,
+                  "sets": 3
+                },
+                {
+                  "sets": 3,
+                  "reps": 15,
+                  "exercise_id": 20
+                }
+              ],
+              "date": "2026-12-13",
+              "day_type": "full_body"
+            }
+          ],
+          "summary": "Lịch tập toàn thân 3 buổi/tuần cho mục tiêu tăng cơ."
+        },
+        "result_size": 171,
+        "empty": false
+      }
+    ],
+    "reply": "Lịch tập toàn thân 3 buổi/tuần cho mục tiêu tăng cơ. Mình đã soạn lịch tập bên dưới. Xem lại rồi bấm \"Áp dụng\" nếu ổn nhé.",
+    "score": {
+      "has_schedule": true,
+      "cards": 0,
+      "expected_ok": true,
+      "workout_days": [
+        {
+          "date": "2026-12-09",
+          "n": 5,
+          "covers": [
+            "core",
+            "legs",
+            "pull",
+            "push"
+          ],
+          "exercises": [
+            "Squat Kiểu Goblet Với Tạ Đơn",
+            "Chống Đẩy (Push Up)",
+            "Kéo Xô Cáp (Lat Pull Down)",
+            "Duỗi Lưng Hông (Hyperextension)",
+            "Nâng Chân Nằm Sàn"
+          ]
+        },
+        {
+          "date": "2026-12-11",
+          "n": 5,
+          "covers": [
+            "core",
+            "legs",
+            "pull",
+            "push"
+          ],
+          "exercises": [
+            "Split Squat Với Tạ Đơn",
+            "Hít Đất Chân Kê Cao (Decline Push Up)",
+            "Row Tạ Đơn Một Tay",
+            "Romanian Deadlift (RDL)",
+            "Gập Bụng Toàn Thân (Sit Up)"
+          ]
+        },
+        {
+          "date": "2026-12-13",
+          "n": 5,
+          "covers": [
+            "core",
+            "legs",
+            "pull",
+            "push"
+          ],
+          "exercises": [
+            "Squat Với Tạ Đơn",
+            "Chống Đẩy Nghiêng Cầm Ngược",
+            "Row Cáp Ngồi (Seated Cable Row)",
+            "Cuốn Gân Kheo (Leg Curl)",
+            "Co Gối Nằm Sàn"
+          ]
+        }
+      ],
+      "days_4_to_6": 3,
+      "full_body_days": 3
+    },
+    "question": "Lên lịch tập toàn thân 3 buổi trong tuần tới cho tôi."
+  },
+  "ppl_4": {
+    "kind": "eval",
+    "total_ms": 4139.9,
+    "context_ms": 373.7,
+    "model_ms": 2792.9,
+    "tool_ms": 892.5,
+    "rounds": 2,
+    "prompt_tokens": 8870,
+    "output_tokens": 524,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1003.1,
+        "first_byte_ms": 952.1,
+        "prompt": 2506,
+        "out": 67,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1789.8,
+        "first_byte_ms": 1730.4,
+        "prompt": 6364,
+        "out": 457,
+        "cached": 0,
+        "tools": [
+          "propose_workout_schedule"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "muscle_groups": [
+            "Chest",
+            "Shoulders",
+            "Triceps",
+            "Lats",
+            "Upper Back",
+            "Biceps",
+            "Quads",
+            "Glutes",
+            "Hamstrings",
+            "Abs",
+            "Obliques"
+          ]
+        },
+        "result_size": 11752,
+        "empty": false
+      },
+      {
+        "name": "propose_workout_schedule",
+        "args": {
+          "summary": "Lịch tập 4 buổi tập trung đẩy, kéo, chân và toàn thân để hỗ trợ mục tiêu tăng cơ.",
+          "days": [
+            {
+              "day_type": "push",
+              "exercises": [
+                {
+                  "reps": 12,
+                  "sets": 3,
+                  "exercise_id": 216
+                },
+                {
+                  "sets": 3,
+                  "reps": 12,
+                  "exercise_id": 550
+                },
+                {
+                  "reps": 12,
+                  "sets": 3,
+                  "exercise_id": 547
+                },
+                {
+                  "sets": 3,
+                  "reps": 12,
+                  "exercise_id": 158
+                }
+              ],
+              "date": "2026-12-08"
+            },
+            {
+              "date": "2026-12-10",
+              "exercises": [
+                {
+                  "exercise_id": 400,
+                  "sets": 3,
+                  "reps": 12
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 447,
+                  "reps": 12
+                },
+                {
+                  "exercise_id": 448,
+                  "sets": 3,
+                  "reps": 12
+                },
+                {
+                  "reps": 12,
+                  "sets": 3,
+                  "exercise_id": 51
+                }
+              ],
+              "day_type": "pull"
+            },
+            {
+              "date": "2026-12-12",
+              "exercises": [
+                {
+                  "exercise_id": 510,
+                  "reps": 10,
+                  "sets": 3
+                },
+                {
+                  "sets": 3,
+                  "reps": 10,
+                  "exercise_id": 522
+                },
+                {
+                  "sets": 3,
+                  "reps": 12,
+                  "exercise_id": 324
+                },
+                {
+                  "exercise_id": 325,
+                  "reps": 12,
+                  "sets": 3
+                }
+              ],
+              "day_type": "legs"
+            },
+            {
+              "exercises": [
+                {
+                  "reps": 10,
+                  "sets": 3,
+                  "exercise_id": 506
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 219,
+                  "reps": 12
+                },
+                {
+                  "reps": 8,
+                  "exercise_id": 402,
+                  "sets": 3
+                },
+                {
+                  "exercise_id": 4,
+                  "sets": 3,
+                  "reps": 15
+                },
+                {
+                  "sets": 3,
+                  "exercise_id": 282,
+                  "reps": 12
+                }
+              ],
+              "day_type": "full_body",
+              "date": "2026-12-14"
+            }
+          ]
+        },
+        "result_size": 171,
+        "empty": false
+      }
+    ],
+    "reply": "Lịch tập 4 buổi tập trung đẩy, kéo, chân và toàn thân để hỗ trợ mục tiêu tăng cơ. Mình đã soạn lịch tập bên dưới. Xem lại rồi bấm \"Áp dụng\" nếu ổn nhé.",
+    "score": {
+      "has_schedule": true,
+      "cards": 0,
+      "expected_ok": true,
+      "workout_days": [
+        {
+          "date": "2026-12-08",
+          "n": 4,
+          "covers": [
+            "push"
+          ],
+          "exercises": [
+            "Chống Đẩy (Push Up)",
+            "Đẩy Vai Ngồi Với Tạ Đơn",
+            "Nâng Vai Ngang Với Tạ Đơn (Lateral Raise)",
+            "Duỗi Tay Sau Với Dây Thừng"
+          ]
+        },
+        {
+          "date": "2026-12-10",
+          "n": 4,
+          "covers": [
+            "pull"
+          ],
+          "exercises": [
+            "Kéo Xô Cáp (Lat Pull Down)",
+            "Row Tạ Đơn Một Tay",
+            "Row Cáp Ngồi (Seated Cable Row)",
+            "Cuốn Tay Trước Đứng Với Tạ Đơn"
+          ]
+        },
+        {
+          "date": "2026-12-12",
+          "n": 4,
+          "covers": [
+            "legs"
+          ],
+          "exercises": [
+            "Squat Kiểu Goblet Với Tạ Đơn",
+            "Split Squat Với Tạ Đơn",
+            "Romanian Deadlift (RDL)",
+            "Cuốn Gân Kheo (Leg Curl)"
+          ]
+        },
+        {
+          "date": "2026-12-14",
+          "n": 5,
+          "covers": [
+            "core",
+            "legs",
+            "pull",
+            "push"
+          ],
+          "exercises": [
+            "Squat Với Tạ Đơn",
+            "Chống Đẩy Nghiêng Cầm Ngược",
+            "Kéo Xà (Pull Up)",
+            "Nâng Chân Nằm Sàn",
+            "Duỗi Lưng Hông (Hyperextension)"
+          ]
+        }
+      ],
+      "days_4_to_6": 4
+    },
+    "question": "Xếp cho tôi 4 buổi trong 7 ngày tới: đẩy, kéo, chân, rồi một buổi toàn thân."
+  },
+  "back_no_gear": {
+    "kind": "eval",
+    "total_ms": 2799.2,
+    "context_ms": 378.6,
+    "model_ms": 2084.0,
+    "tool_ms": 257.0,
+    "rounds": 2,
+    "prompt_tokens": 5759,
+    "output_tokens": 83,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 996.7,
+        "first_byte_ms": 942.3,
+        "prompt": 2493,
+        "out": 26,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 1087.3,
+        "first_byte_ms": 1043.2,
+        "prompt": 3266,
+        "out": 57,
+        "cached": 0,
+        "tools": [
+          "show_exercises"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "muscle_group": "Lats",
+          "equipment": "Bodyweight"
+        },
+        "result_size": 2245,
+        "empty": false
+      },
+      {
+        "name": "show_exercises",
+        "args": {
+          "reason": "Đây là các bài tập lưng (cơ xô) sử dụng trọng lượng cơ thể hiệu quả nhất.",
+          "exercise_ids": [
+            402,
+            403,
+            404,
+            412
+          ]
+        },
+        "result_size": 12,
+        "empty": false
+      }
+    ],
+    "reply": "Đây là các bài tập lưng (cơ xô) sử dụng trọng lượng cơ thể hiệu quả nhất.",
+    "score": {
+      "has_schedule": false,
+      "cards": 4,
+      "expected_ok": true
+    },
+    "question": "Gợi ý vài bài tập lưng không cần dụng cụ."
+  },
+  "legs_camera": {
+    "kind": "eval",
+    "total_ms": 3271.9,
+    "context_ms": 374.1,
+    "model_ms": 2558.9,
+    "tool_ms": 258.4,
+    "rounds": 2,
+    "prompt_tokens": 5795,
+    "output_tokens": 93,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1615.2,
+        "first_byte_ms": 1553.5,
+        "prompt": 2497,
+        "out": 25,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 943.7,
+        "first_byte_ms": 897.8,
+        "prompt": 3298,
+        "out": 68,
+        "cached": 0,
+        "tools": [
+          "show_exercises"
+        ]
+      }
+    ],
+    "first_text_ms": null,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "muscle_group": "Quads",
+          "camera_countable": true
+        },
+        "result_size": 2315,
+        "empty": false
+      },
+      {
+        "name": "show_exercises",
+        "args": {
+          "exercise_ids": [
+            506,
+            510,
+            513,
+            522,
+            526,
+            528,
+            530,
+            535
+          ],
+          "reason": "Đây là các bài tập chân có hỗ trợ đếm rep bằng camera trong app."
+        },
+        "result_size": 12,
+        "empty": false
+      }
+    ],
+    "reply": "Đây là các bài tập chân có hỗ trợ đếm rep bằng camera trong app.",
+    "score": {
+      "has_schedule": false,
+      "cards": 8,
+      "expected_ok": true
+    },
+    "question": "Tôi muốn tập chân, có bài nào camera trong app đếm được không?"
+  },
+  "week_schedule": {
+    "kind": "eval",
+    "total_ms": 1491.0,
+    "context_ms": 372.5,
+    "model_ms": 1037.8,
+    "tool_ms": 0.0,
+    "rounds": 1,
+    "prompt_tokens": 2490,
+    "output_tokens": 40,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1037.8,
+        "first_byte_ms": 855.4,
+        "prompt": 2490,
+        "out": 40,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 1308.6,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [],
+    "reply": "Hiện tại, lịch tập của bạn trong 6 ngày tới vẫn chưa được thiết lập. Bạn có muốn mình gợi ý một lịch tập phù hợp với mục tiêu tăng cơ (bulking) không?",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Tuần tới tôi có lịch tập gì?"
+  },
+  "squat_progress": {
+    "kind": "eval",
+    "total_ms": 3857.6,
+    "context_ms": 375.3,
+    "model_ms": 3039.2,
+    "tool_ms": 363.3,
+    "rounds": 3,
+    "prompt_tokens": 9193,
+    "output_tokens": 121,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 926.7,
+        "first_byte_ms": 874.6,
+        "prompt": 2491,
+        "out": 17,
+        "cached": 0,
+        "tools": [
+          "search_exercises"
+        ]
+      },
+      {
+        "ms": 861.8,
+        "first_byte_ms": 814.6,
+        "prompt": 3325,
+        "out": 20,
+        "cached": 0,
+        "tools": [
+          "get_exercise_progress"
+        ]
+      },
+      {
+        "ms": 1250.6,
+        "first_byte_ms": 930.4,
+        "prompt": 3377,
+        "out": 84,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 3537.3,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "search_exercises",
+        "args": {
+          "query": "squat"
+        },
+        "result_size": 2431,
+        "empty": false
+      },
+      {
+        "name": "get_exercise_progress",
+        "args": {
+          "exercise_id": 506
+        },
+        "result_size": 77,
+        "empty": false
+      }
+    ],
+    "reply": "Bạn hiện có kỷ lục cá nhân cho bài Squat Kiểu Goblet Với Tạ Đơn (max 9 reps, tổng khối lượng 225kg), tuy nhiên dữ liệu của bạn không ghi nhận tiến trình tập luyện cụ thể cho bài Squat Với Tạ Đơn trong 90 ngày qua. Bạn có thể bắt đầu ghi lại các buổi tập để theo dõi sự tiến bộ nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Bài squat của tôi tiến bộ thế nào rồi?"
+  },
+  "nutrition_7d": {
+    "kind": "eval",
+    "total_ms": 3001.1,
+    "context_ms": 373.1,
+    "model_ms": 2415.2,
+    "tool_ms": 129.7,
+    "rounds": 2,
+    "prompt_tokens": 5076,
+    "output_tokens": 109,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1204.0,
+        "first_byte_ms": 1152.0,
+        "prompt": 2494,
+        "out": 46,
+        "cached": 0,
+        "tools": [
+          "get_nutrition_summary"
+        ]
+      },
+      {
+        "ms": 1211.2,
+        "first_byte_ms": 974.9,
+        "prompt": 2582,
+        "out": 63,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 2764.7,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [
+      {
+        "name": "get_nutrition_summary",
+        "args": {
+          "to_date": "2026-12-06",
+          "from_date": "2026-11-30"
+        },
+        "result_size": 115,
+        "empty": false
+      }
+    ],
+    "reply": "Trong 7 ngày qua, bạn chưa ghi nhận dữ liệu ăn uống nào trên ứng dụng, vì vậy tôi chưa có thông tin để so sánh với mục tiêu 1.950 kcal/ngày của bạn. Bạn hãy nhớ ghi lại các bữa ăn để tôi có thể hỗ trợ bạn tốt hơn nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "7 ngày qua tôi ăn uống thế nào so với mục tiêu?"
+  },
+  "rest_between_sets": {
+    "kind": "eval",
+    "total_ms": 2015.4,
+    "context_ms": 373.7,
+    "model_ms": 1560.1,
+    "tool_ms": 0.0,
+    "rounds": 1,
+    "prompt_tokens": 2490,
+    "output_tokens": 129,
+    "cached_tokens": 0,
+    "per_round": [
+      {
+        "ms": 1560.1,
+        "first_byte_ms": 1168.9,
+        "prompt": 2490,
+        "out": 129,
+        "cached": 0,
+        "tools": []
+      }
+    ],
+    "first_text_ms": 1624.1,
+    "error": null,
+    "tool_errors": [],
+    "tool_log": [],
+    "reply": "Thời gian nghỉ giữa các hiệp phụ thuộc vào mục tiêu tập luyện của bạn:\n\n*   **Tăng sức mạnh:** Nghỉ từ 3–5 phút để cơ thể hồi phục hoàn toàn.\n*   **Tăng cơ (Bulking):** Nghỉ từ 60–90 giây là lý tưởng để duy trì cường độ tập luyện.\n*   **Tăng sức bền:** Nghỉ ngắn từ 30–60 giây.\n\nVì bạn đang theo giáo án Bulking, hãy ưu tiên nghỉ khoảng 60–90 giây để tối ưu hóa sự phát triển cơ bắp nhé!",
+    "score": {
+      "has_schedule": false,
+      "cards": 0,
+      "expected_ok": true
+    },
+    "question": "Tôi nên nghỉ bao lâu giữa các hiệp?"
+  }
+}
