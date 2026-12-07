@@ -79,6 +79,13 @@ class Settings(BaseSettings):
     # a second model keeps photo analysis from spending the coach's.
     gemini_vision_model: str | None = None
 
+    # How finely Gemini looks at a meal photo: LOW / MEDIUM / HIGH (Gemini 3
+    # `mediaResolution`); blank = Google's default, which is HIGH. On Gemini 3
+    # the image's token cost follows this and not the pixel size - 1081 tokens
+    # for a 1280 px and a 512 px photo alike, 545 at MEDIUM, 265 at LOW
+    # (countTokens, 2026-12-07). `scripts/eval_food_photo.py` compares them.
+    gemini_vision_media_resolution: str | None = None
+
     # Photo analyses per user per rolling 24 hours. Low because the key is on
     # the free tier, whose whole daily allowance is a few dozen requests for
     # everybody; one user photographing every snack would spend it for all.

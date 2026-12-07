@@ -602,6 +602,10 @@ async def analyze_food_photo(image: bytes, mime_type: str) -> dict:
             "thinkingConfig": {"thinkingBudget": 0},
         },
     }
+    if settings.gemini_vision_media_resolution:
+        payload["generationConfig"]["mediaResolution"] = (
+            "MEDIA_RESOLUTION_" + settings.gemini_vision_media_resolution.upper()
+        )
 
     started = time.perf_counter()
     body = await _post(

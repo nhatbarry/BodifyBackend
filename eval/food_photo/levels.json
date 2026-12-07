@@ -1,0 +1,267 @@
+{
+  "1970": {
+    "truth": "Táo tây",
+    "truth_kcal": 38.0,
+    "levels": {
+      "HIGH": {
+        "ms": 2435,
+        "prompt_tokens": 1398,
+        "names": [
+          "Táo tây"
+        ],
+        "kcal": 26.0,
+        "name_ok": true
+      },
+      "MEDIUM": {
+        "ms": 2455,
+        "prompt_tokens": 850,
+        "names": [
+          "Táo tây"
+        ],
+        "kcal": 39.0,
+        "name_ok": true
+      },
+      "LOW": {
+        "ms": 1769,
+        "prompt_tokens": 588,
+        "names": [
+          "Táo tây"
+        ],
+        "kcal": 26.0,
+        "name_ok": true
+      }
+    }
+  },
+  "1994": {
+    "truth": "Chôm chôm",
+    "truth_kcal": 58.0,
+    "levels": {
+      "HIGH": {
+        "ms": 1732,
+        "prompt_tokens": 1398,
+        "names": [
+          "Quả chôm chôm"
+        ],
+        "kcal": 123.0,
+        "name_ok": true
+      },
+      "MEDIUM": {
+        "ms": 1583,
+        "prompt_tokens": 850,
+        "names": [
+          "Quả chôm chôm"
+        ],
+        "kcal": 123.0,
+        "name_ok": true
+      },
+      "LOW": {
+        "ms": 1408,
+        "prompt_tokens": 588,
+        "names": [
+          "Quả chôm chôm"
+        ],
+        "kcal": 123.0,
+        "name_ok": true
+      }
+    }
+  },
+  "2184": {
+    "truth": "Nem tai",
+    "truth_kcal": 300.0,
+    "levels": {
+      "HIGH": {
+        "ms": 1884,
+        "prompt_tokens": 1401,
+        "names": [
+          "Tai heo luộc"
+        ],
+        "kcal": 380.0,
+        "name_ok": false
+      },
+      "MEDIUM": {
+        "ms": 1390,
+        "prompt_tokens": 838,
+        "names": [
+          "Tai heo luộc"
+        ],
+        "kcal": 380.0,
+        "name_ok": false
+      },
+      "LOW": {
+        "ms": 1523,
+        "prompt_tokens": 570,
+        "names": [
+          "Tai heo luộc"
+        ],
+        "kcal": 380.0,
+        "name_ok": false
+      }
+    }
+  },
+  "2213": {
+    "truth": "Su hào xào",
+    "truth_kcal": 78.0,
+    "levels": {
+      "HIGH": {
+        "ms": 2006,
+        "prompt_tokens": 1398,
+        "names": [
+          "Đu đủ xanh nạo sợi"
+        ],
+        "kcal": 30.0,
+        "name_ok": false
+      },
+      "MEDIUM": {
+        "ms": 3347,
+        "prompt_tokens": 864,
+        "names": [
+          "Su su xào tỏi"
+        ],
+        "kcal": 85.0,
+        "name_ok": false
+      },
+      "LOW": {
+        "ms": 1651,
+        "prompt_tokens": 588,
+        "names": [
+          "Đu đủ xanh nộm"
+        ],
+        "kcal": 45.0,
+        "name_ok": false
+      }
+    }
+  },
+  "2045": {
+    "truth": "Xôi bánh khúc",
+    "truth_kcal": 341.0,
+    "levels": {
+      "HIGH": {
+        "ms": 2024,
+        "prompt_tokens": 1382,
+        "names": [
+          "Bánh bao nhân thịt trứng"
+        ],
+        "kcal": 350.0,
+        "name_ok": false
+      },
+      "MEDIUM": {
+        "ms": 4458,
+        "prompt_tokens": 838,
+        "names": [
+          "Xôi xéo"
+        ],
+        "kcal": 350.0,
+        "name_ok": false
+      },
+      "LOW": {
+        "ms": 1692,
+        "prompt_tokens": 570,
+        "names": [
+          "Xôi xéo"
+        ],
+        "kcal": 380.0,
+        "name_ok": false
+      }
+    }
+  },
+  "2113": {
+    "truth": "Phở vịt quay",
+    "truth_kcal": 592.0,
+    "levels": {
+      "HIGH": {
+        "ms": 2155,
+        "prompt_tokens": 1398,
+        "names": [
+          "Phở gà"
+        ],
+        "kcal": 450.0,
+        "name_ok": false
+      },
+      "MEDIUM": {
+        "ms": 1524,
+        "prompt_tokens": 850,
+        "names": [
+          "Phở gà"
+        ],
+        "kcal": 400.0,
+        "name_ok": false
+      },
+      "LOW": {
+        "ms": 2450,
+        "prompt_tokens": 588,
+        "names": [
+          "Phở gà"
+        ],
+        "kcal": 420.0,
+        "name_ok": false
+      }
+    }
+  },
+  "2226": {
+    "truth": "Mực xào dứa",
+    "truth_kcal": 203.0,
+    "levels": {
+      "HIGH": {
+        "ms": 1736,
+        "prompt_tokens": 1396,
+        "names": [
+          "Mực xào dứa"
+        ],
+        "kcal": 185.0,
+        "name_ok": true
+      },
+      "MEDIUM": {
+        "ms": 2133,
+        "prompt_tokens": 843,
+        "names": [
+          "Mực xào dứa"
+        ],
+        "kcal": 185.0,
+        "name_ok": true
+      },
+      "LOW": {
+        "ms": 24533,
+        "prompt_tokens": 582,
+        "names": [
+          "Mực xào dứa"
+        ],
+        "kcal": 185.0,
+        "name_ok": true
+      }
+    }
+  },
+  "2419": {
+    "truth": "Ốc bông xào me",
+    "truth_kcal": 488.7,
+    "levels": {
+      "HIGH": {
+        "ms": 2752,
+        "prompt_tokens": 1383,
+        "names": [
+          "Ốc bông xào me"
+        ],
+        "kcal": 280.0,
+        "name_ok": true
+      },
+      "MEDIUM": {
+        "ms": 4499,
+        "prompt_tokens": 868,
+        "names": [
+          "Ốc bông xào me",
+          "Cùi dừa"
+        ],
+        "kcal": 455.0,
+        "name_ok": true
+      },
+      "LOW": {
+        "ms": 1791,
+        "prompt_tokens": 563,
+        "names": [
+          "Ốc bông xào me"
+        ],
+        "kcal": 280.0,
+        "name_ok": true
+      }
+    }
+  }
+}
