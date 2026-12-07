@@ -16,6 +16,7 @@ import asyncio
 import base64
 import json
 import time
+import weakref
 from collections.abc import Awaitable, Callable
 from typing import Protocol
 
@@ -89,6 +90,32 @@ class AiCoachQuotaExceeded(AiCoachUnavailable):
     common one. Reported as 429 rather than 503, so "we are out of quota" is
     never mistaken for "the server is broken".
     """
+
+
+# One client per event loop, kept open, so every round after the first reuses
+# the TLS connection to Google instead of opening a new one. A fresh
+# `AsyncClient` per call cost a TCP + TLS handshake on each of up to five
+# rounds. Keyed by loop because a client's pool belongs to the loop it was
+# first used on (uvicorn has one; each `asyncio.run` in tests and scripts has
+# its own). httpx closes idle connections after 5 s by default, shorter than
+# the gap between two questions; Google keeps them open longer than this.
+_KEEPALIVE_SECONDS = 120.0
+# Weak keys: a finished loop takes its client with it, and a new loop can
+# never be handed a client from an old one that happened to share its id.
+_clients: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, httpx.AsyncClient]" = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _client() -> httpx.AsyncClient:
+    loop = asyncio.get_running_loop()
+    client = _clients.get(loop)
+    if client is None or client.is_closed:
+        client = httpx.AsyncClient(
+            limits=httpx.Limits(keepalive_expiry=_KEEPALIVE_SECONDS),
+        )
+        _clients[loop] = client
+    return client
 
 
 def _to_gemini_role(role: str) -> str:
@@ -285,39 +312,41 @@ async def _generate_stream(
     started = time.monotonic()
 
     try:
-        async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
-            for delay in (*_RETRY_DELAYS, None):
-                async with client.stream("POST", url, json=payload, headers=headers) as response:
-                    if (
-                        response.status_code in _RETRY_STATUSES
-                        and delay is not None
-                        and time.monotonic() - started + delay <= _RETRY_BUDGET_SECONDS
-                    ):
-                        await asyncio.sleep(delay)
+        client = _client()
+        for delay in (*_RETRY_DELAYS, None):
+            async with client.stream(
+                "POST", url, json=payload, headers=headers, timeout=_TIMEOUT_SECONDS
+            ) as response:
+                if (
+                    response.status_code in _RETRY_STATUSES
+                    and delay is not None
+                    and time.monotonic() - started + delay <= _RETRY_BUDGET_SECONDS
+                ):
+                    await asyncio.sleep(delay)
+                    continue
+                if response.status_code == 429:
+                    raise AiCoachQuotaExceeded(
+                        "Đã hết lượt hỏi AI Coach cho hôm nay. Thử lại sau nhé."
+                    )
+                if response.status_code >= 400:
+                    raise AiCoachUnavailable(
+                        f"The coach refused the request (HTTP {response.status_code})."
+                    )
+                async for line in response.aiter_lines():
+                    if not line.startswith("data:"):
                         continue
-                    if response.status_code == 429:
-                        raise AiCoachQuotaExceeded(
-                            "Đã hết lượt hỏi AI Coach cho hôm nay. Thử lại sau nhé."
-                        )
-                    if response.status_code >= 400:
-                        raise AiCoachUnavailable(
-                            f"The coach refused the request (HTTP {response.status_code})."
-                        )
-                    async for line in response.aiter_lines():
-                        if not line.startswith("data:"):
-                            continue
-                        chunk = json.loads(line[5:])
-                        if first_byte is not None and not first_byte:
-                            first_byte.append(time.perf_counter())
-                        usage = chunk.get("usageMetadata") or usage
-                        prompt_feedback = chunk.get("promptFeedback") or prompt_feedback
-                        for candidate in (chunk.get("candidates") or [])[:1]:
-                            for part in (candidate.get("content") or {}).get("parts") or []:
-                                parts.append(part)
-                                if part.get("text") and not part.get("thought"):
-                                    await on_event("delta", part["text"])
-                            finish_reason = candidate.get("finishReason") or finish_reason
-                    break
+                    chunk = json.loads(line[5:])
+                    if first_byte is not None and not first_byte:
+                        first_byte.append(time.perf_counter())
+                    usage = chunk.get("usageMetadata") or usage
+                    prompt_feedback = chunk.get("promptFeedback") or prompt_feedback
+                    for candidate in (chunk.get("candidates") or [])[:1]:
+                        for part in (candidate.get("content") or {}).get("parts") or []:
+                            parts.append(part)
+                            if part.get("text") and not part.get("thought"):
+                                await on_event("delta", part["text"])
+                        finish_reason = candidate.get("finishReason") or finish_reason
+                break
     except httpx.TimeoutException as exc:
         raise AiCoachUnavailable("The coach took too long to answer.") from exc
     except httpx.HTTPError as exc:
@@ -352,8 +381,7 @@ async def _post(
     url = _ENDPOINT.format(model=model)
 
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            response = await _post_with_retry(client, url, payload)
+        response = await _post_with_retry(_client(), url, payload, timeout=timeout)
     except httpx.TimeoutException as exc:
         raise unavailable(f"{who} took too long to answer.") from exc
     except httpx.HTTPError as exc:
@@ -389,7 +417,7 @@ def _function_response(tools: Toolbox, call: dict) -> dict:
 
 
 async def _post_with_retry(
-    client: httpx.AsyncClient, url: str, payload: dict
+    client: httpx.AsyncClient, url: str, payload: dict, *, timeout: float = _TIMEOUT_SECONDS
 ) -> httpx.Response:
     """One generateContent call, repeated while Google says it is overloaded.
 
@@ -402,6 +430,7 @@ async def _post_with_retry(
         response = await client.post(
             url,
             json=payload,
+            timeout=timeout,
             # In the header, not the query string: a key in a URL ends up
             # in logs, proxies and error reports.
             headers={"x-goog-api-key": settings.gemini_api_key or ""},
