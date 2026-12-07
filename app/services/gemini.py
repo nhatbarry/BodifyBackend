@@ -23,6 +23,7 @@ import httpx
 
 from app.core.config import settings
 from app.models.chat import ASSISTANT
+from app.services import ai_trace
 
 # The coach now sees the user's training record, so the instruction that
 # mattered most changed: it used to be "admit you know nothing", and is now
@@ -174,11 +175,20 @@ async def generate_reply(
             or time.monotonic() - started > _TOOL_TIME_BUDGET_SECONDS
         )
         payload = _payload(contents, instruction, tools, tools_allowed=not last)
+        round_started = time.perf_counter()
+        first_byte: list[float] = []
         body = (
-            await _generate_stream(payload, on_event)
+            await _generate_stream(payload, on_event, first_byte)
             if on_event is not None
             else await _generate(payload)
         )
+        trace = ai_trace.current()
+        if trace is not None:
+            trace.record(
+                (time.perf_counter() - round_started) * 1000,
+                body,
+                first_byte_ms=(first_byte[0] - round_started) * 1000 if first_byte else None,
+            )
 
         calls = _function_calls(body)
         if tools is None or not calls:
@@ -193,12 +203,9 @@ async def generate_reply(
         # thought signature to function-call parts, and a request that drops
         # it is refused.
         contents.append(body["candidates"][0]["content"])
-        contents.append(
-            {
-                "role": "user",
-                "parts": [_function_response(tools, call) for call in calls],
-            }
-        )
+        with ai_trace.timed("tool_ms"):
+            responses = [_function_response(tools, call) for call in calls]
+        contents.append({"role": "user", "parts": responses})
         used_tools = True
 
     raise AssertionError("unreachable")  # the last round always returns
@@ -261,7 +268,9 @@ async def _generate(payload: dict) -> dict:
     )
 
 
-async def _generate_stream(payload: dict, on_event: StreamEvent) -> dict:
+async def _generate_stream(
+    payload: dict, on_event: StreamEvent, first_byte: list[float] | None = None
+) -> dict:
     """One streamed request: every piece of text goes to `on_event` the moment
     it arrives, and the parts are collected into a body shaped exactly like
     generateContent's, so the tool loop and `_extract_text` cannot tell the
@@ -272,6 +281,7 @@ async def _generate_stream(payload: dict, on_event: StreamEvent) -> dict:
     parts: list[dict] = []
     finish_reason = None
     prompt_feedback = None
+    usage = None
     started = time.monotonic()
 
     try:
@@ -297,6 +307,9 @@ async def _generate_stream(payload: dict, on_event: StreamEvent) -> dict:
                         if not line.startswith("data:"):
                             continue
                         chunk = json.loads(line[5:])
+                        if first_byte is not None and not first_byte:
+                            first_byte.append(time.perf_counter())
+                        usage = chunk.get("usageMetadata") or usage
                         prompt_feedback = chunk.get("promptFeedback") or prompt_feedback
                         for candidate in (chunk.get("candidates") or [])[:1]:
                             for part in (candidate.get("content") or {}).get("parts") or []:
@@ -318,7 +331,8 @@ async def _generate_stream(payload: dict, on_event: StreamEvent) -> dict:
                 "content": {"role": "model", "parts": parts},
                 "finishReason": finish_reason,
             }
-        ]
+        ],
+        "usageMetadata": usage or {},
     }
 
 
@@ -534,6 +548,7 @@ async def analyze_food_photo(image: bytes, mime_type: str) -> dict:
         },
     }
 
+    started = time.perf_counter()
     body = await _post(
         settings.vision_model,
         payload,
@@ -546,6 +561,9 @@ async def analyze_food_photo(image: bytes, mime_type: str) -> dict:
         ),
         who="Photo analysis",
     )
+    trace = ai_trace.current()
+    if trace is not None:
+        trace.record((time.perf_counter() - started) * 1000, body)
 
     candidates = body.get("candidates") or []
     parts = ((candidates[0].get("content") or {}).get("parts")) if candidates else None

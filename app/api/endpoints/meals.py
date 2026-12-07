@@ -56,7 +56,7 @@ from app.schemas.meals import (
     RecentFood,
     Totals,
 )
-from app.services import food_photo
+from app.services import ai_trace, food_photo
 from app.services.gemini import (
     FoodPhotoQuotaExceeded,
     FoodPhotoUnavailable,
@@ -521,7 +521,8 @@ async def analyze_meal_photo(
     db.add(analysis)
 
     try:
-        raw = await analyze_food_photo(processed, PHOTO_CONTENT_TYPE)
+        with ai_trace.trace("food_photo"):
+            raw = await analyze_food_photo(processed, PHOTO_CONTENT_TYPE)
     except FoodPhotoUnavailable as exc:
         # Recorded, so a run of failures is visible; not counted against the
         # user's limit, because they got nothing for it.

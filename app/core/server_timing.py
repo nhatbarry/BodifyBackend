@@ -19,11 +19,12 @@ from sqlalchemy.engine import Engine
 
 
 class _Counter:
-    __slots__ = ("statements", "db_seconds")
+    __slots__ = ("statements", "db_seconds", "extra")
 
     def __init__(self) -> None:
         self.statements = 0
         self.db_seconds = 0.0
+        self.extra: list[str] = []
 
 
 _current: ContextVar[_Counter | None] = ContextVar("server_timing", default=None)
@@ -43,6 +44,16 @@ def install_sql_listeners(engine: Engine) -> None:
             return
         counter.statements += 1
         counter.db_seconds += time.perf_counter() - started
+
+
+def add(*metrics: str) -> None:
+    """Extra `Server-Timing` entries for this request (e.g. the AI's rounds).
+
+    Only reaches the header if added before the response starts, so a
+    streamed answer's figures go to the log instead."""
+    counter = _current.get()
+    if counter is not None:
+        counter.extra.extend(metrics)
 
 
 class ServerTimingMiddleware:
@@ -66,6 +77,8 @@ class ServerTimingMiddleware:
                     f'app;dur={total_ms:.1f}, '
                     f'db;dur={db_ms:.1f};desc="{counter.statements}"'
                 )
+                if counter.extra:
+                    value = ", ".join([value, *counter.extra])
                 headers = list(message.get("headers", []))
                 headers.append((b"server-timing", value.encode()))
                 message = {**message, "headers": headers}

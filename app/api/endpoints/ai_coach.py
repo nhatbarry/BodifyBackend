@@ -42,7 +42,7 @@ from app.schemas.chat import (
     ChatSessionListItem,
     ScheduleApplyResult,
 )
-from app.services import coach_context, coach_tools
+from app.services import ai_trace, coach_context, coach_tools
 from app.services.exercise_translation import DEFAULT_LANG
 from app.services.gemini import (
     AiCoachQuotaExceeded,
@@ -135,25 +135,27 @@ async def _answer(
     # Rebuilt on every message rather than cached on the session: the user may
     # have finished a workout between two questions, and a coach quoting last
     # week's numbers at them is worse than one that is slightly slower.
-    context = coach_context.build(db, session.user_id, language)
-    toolbox = coach_tools.CoachToolbox(db, session.user_id, language)
+    with ai_trace.trace("coach"):
+        with ai_trace.timed("context_ms"):
+            context = coach_context.build(db, session.user_id, language)
+            toolbox = coach_tools.CoachToolbox(db, session.user_id, language)
 
-    try:
-        reply_text = await generate_reply(
-            history, content, context=context, tools=toolbox, on_event=on_event
-        )
-    except AiCoachQuotaExceeded as exc:
-        # 429, not 503: the user can act on this one by waiting, and the app
-        # should say so rather than report a server fault.
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)
-        ) from exc
-    except AiCoachUnavailable as exc:
-        # 503, not 500: nothing is wrong with the request, and the client
-        # should offer to try again rather than report a bug.
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
-        ) from exc
+        try:
+            reply_text = await generate_reply(
+                history, content, context=context, tools=toolbox, on_event=on_event
+            )
+        except AiCoachQuotaExceeded as exc:
+            # 429, not 503: the user can act on this one by waiting, and the app
+            # should say so rather than report a server fault.
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)
+            ) from exc
+        except AiCoachUnavailable as exc:
+            # 503, not 500: nothing is wrong with the request, and the client
+            # should offer to try again rather than report a bug.
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
+            ) from exc
 
     answer = ChatMessage(
         chat_session_id=session.chat_session_id,
