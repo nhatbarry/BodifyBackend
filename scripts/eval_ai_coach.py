@@ -54,12 +54,7 @@ QUESTIONS = [
     ("rest_between_sets", "Tôi nên nghỉ bao lâu giữa các hiệp?", "text"),
 ]
 
-CATEGORIES = {
-    "legs": {"Quads", "Hamstrings", "Glutes", "Calves", "Adductors", "Abductors"},
-    "push": {"Chest", "Shoulders", "Triceps"},
-    "pull": {"Lats", "Upper Back", "Middle Back", "Biceps", "Traps"},
-    "core": {"Abs", "Obliques", "Lower Back", "Hip Flexors"},
-}
+CATEGORIES = coach_tools.MOVEMENT_GROUPS
 
 
 def _default_user(db) -> str:
@@ -168,6 +163,8 @@ async def _ask(user_id: str, question: str, expect: str) -> dict:
                 raise
             except AiCoachUnavailable as exc:
                 error = str(exc)
+            except Exception as exc:  # a crash is a result worth recording
+                error = repr(exc)
 
         summary = trace.summary()
         summary["first_text_ms"] = (
@@ -237,7 +234,7 @@ def compare(labels: list[str]) -> None:
     runs = {lb: json.loads((RESULTS / f"{lb}.json").read_text(encoding="utf-8")) for lb in labels}
     cols = [
         ("total", lambda r: _fmt(r["total_ms"])),
-        ("first text", lambda r: _fmt(r["first_text_ms"])),
+        ("first text", lambda r: _fmt(r["first_text_ms"] or r["total_ms"])),
         ("rounds", lambda r: r["rounds"]),
         ("prompt tok", lambda r: r["prompt_tokens"]),
         ("ok", lambda r: "yes" if r["score"]["expected_ok"] and not r["error"] else "NO"),

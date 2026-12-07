@@ -82,9 +82,24 @@ from app.services.workout_dates import (
 # Rows one search hands the model. Enough to choose from; every row is tokens
 # on every later round of the same answer.
 MAX_SEARCH_RESULTS = 10
+
+# What a day of a given kind must contain, judged by each exercise's primary
+# muscles. Telling the model the rule was not enough: at temperature 0.7 and
+# 0.3 alike, 0 of 3 "full-body" days in the eval had core and most had no
+# pull. A refusal naming what is missing goes back to the model, which fixes
+# it on the next round.
+MOVEMENT_GROUPS: dict[str, frozenset[str]] = {
+    "legs": frozenset({"Quads", "Hamstrings", "Glutes", "Calves", "Adductors", "Abductors"}),
+    "push": frozenset({"Chest", "Shoulders", "Triceps"}),
+    "pull": frozenset({"Lats", "Upper Back", "Middle Back", "Biceps", "Traps"}),
+    "core": frozenset({"Abs", "Obliques", "Lower Back", "Hip Flexors"}),
+}
+DAY_TYPES = ("full_body", "push", "pull", "legs", "upper", "lower", "other")
+# A push / pull / legs day needs at least this many exercises of its kind.
+MIN_OF_KIND = 3
 # Per group when one search covers several muscle groups, and how many groups.
 PER_GROUP_DEFAULT = 4
-MAX_GROUPS = 8
+MAX_GROUPS = 12  # a full-body search names about 11
 MAX_SUGGESTED = 8
 
 # How far ahead a proposal may reach. Four weeks is a training block; past
@@ -228,10 +243,16 @@ class CoachToolbox:
             "muscle_groups (vd. chân: Quads, Glutes, Hamstrings; đẩy: Chest, "
             "Shoulders, Triceps; kéo: Lats, Upper Back, Biceps; core: Abs, "
             "Obliques).\n"
-            "- Mỗi buổi 4-6 bài. Buổi toàn thân PHẢI có ít nhất một bài chân, "
-            "một bài đẩy, một bài kéo và một bài core. Buổi đẩy/kéo/chân có "
-            "4-6 bài của đúng nhóm đó. Các buổi trong tuần nên đổi bài khác "
-            "nhau khi có thể, đừng lặp y hệt.\n"
+            "- Ghi day_type cho mỗi buổi tập (full_body, push, pull, legs, "
+            "upper, lower, other).\n"
+            "- Mỗi buổi 4-6 bài. Buổi toàn thân (full_body) gồm 5 bài theo "
+            "công thức: 1-2 bài chân (Quads/Glutes/Hamstrings), 1 bài đẩy "
+            "(Chest/Shoulders), 1 bài kéo (Lats/Upper Back), 1 bài core "
+            "(Abs/Obliques). Chọn theo cột movement của kết quả tìm kiếm (legs, "
+            "push, pull, core) - đó là cách hệ thống chấm, deadlift là legs "
+            "chứ không phải pull. "
+            "Buổi đẩy/kéo/chân có 4-6 bài của đúng nhóm đó. Các buổi trong "
+            "tuần nên đổi bài khác nhau khi có thể, đừng lặp y hệt.\n"
             f"- Không xếp quá {MAX_CONSECUTIVE_REST_DAYS} ngày nghỉ liên tiếp; "
             "chỉ xếp từ hôm nay trở đi, tối đa "
             f"{PROPOSAL_HORIZON_DAYS} ngày tới.\n"
@@ -383,6 +404,15 @@ class CoachToolbox:
                                 "properties": {
                                     "date": date_field,
                                     "rest_day": {"type": "boolean"},
+                                    "day_type": {
+                                        "type": "string",
+                                        "enum": list(DAY_TYPES),
+                                        "description": (
+                                            "What the day trains. full_body must hold legs, "
+                                            "push, pull and core; push/pull/legs at least "
+                                            f"{MIN_OF_KIND} of that kind. Checked by primary muscle."
+                                        ),
+                                    },
                                     "exercises": {
                                         "type": "array",
                                         "items": {
@@ -483,10 +513,23 @@ class CoachToolbox:
 
     def _find(self, args: dict, muscle_group: str | None, limit: int) -> list[Exercise]:
         conditions = catalog_conditions(
-            muscle_group=muscle_group,
             equipment=args.get("equipment") or None,
             experience_level=args.get("experience_level") or None,
         )
+        if muscle_group:
+            # Primary muscle only, unlike the explorer's filter. With secondary
+            # roles a "Lats" search led with deadlifts and rack pulls (Lats
+            # secondary, Hamstrings primary), the model took them as its pull
+            # exercise, and every full-body day it proposed had no pull.
+            conditions.append(
+                exists().where(
+                    ExerciseMuscle.exercise_id == Exercise.exercise_id,
+                    ExerciseMuscle.role == "primary",
+                    ExerciseMuscle.muscle_id.in_(
+                        select(MuscleGroup.muscle_id).where(MuscleGroup.name == muscle_group)
+                    ),
+                )
+            )
         # Without a search term the order is the suggestion. By id alone, a
         # bodyweight search opened with the catalog's first rows - crunches and
         # planks - and the first live schedule was three days of abs. Exercises
@@ -533,14 +576,17 @@ class CoachToolbox:
         ids = list({e.exercise_id: None for e in exercises})
         cards = self._cards(ids)
 
-        muscles: dict[int, list[str]] = {}
+        # Primary and secondary apart, plus the movement group the proposal
+        # check will judge it by: one mixed "muscles" list made a deadlift
+        # (Lats secondary) read as a pull exercise to the model.
+        primary: dict[int, list[str]] = {}
+        secondary: dict[int, list[str]] = {}
         for exercise_id, muscle, role in self.db.execute(
             select(ExerciseMuscle.exercise_id, MuscleGroup.name, ExerciseMuscle.role)
             .join(MuscleGroup, MuscleGroup.muscle_id == ExerciseMuscle.muscle_id)
             .where(ExerciseMuscle.exercise_id.in_(ids))
-            .order_by(ExerciseMuscle.role)  # 'primary' sorts before 'secondary'
         ).all():
-            muscles.setdefault(exercise_id, []).append(muscle)
+            (primary if role == "primary" else secondary).setdefault(exercise_id, []).append(muscle)
         equipment: dict[int, list[str]] = {}
         for exercise_id, name in self.db.execute(
             select(ExerciseEquipment.exercise_id, Equipment.name)
@@ -553,7 +599,9 @@ class CoachToolbox:
             {
                 "exercise_id": e.exercise_id,
                 "name": cards[e.exercise_id].name if e.exercise_id in cards else None,
-                "muscles": muscles.get(e.exercise_id, []),
+                "primary_muscles": primary.get(e.exercise_id, []),
+                "secondary_muscles": secondary.get(e.exercise_id, []),
+                "movement": sorted(_groups_of(set(primary.get(e.exercise_id, [])))),
                 "equipment": equipment.get(e.exercise_id, []),
                 "level": e.experience_level,
                 "tracking_type": e.tracking_type,
@@ -589,6 +637,49 @@ class CoachToolbox:
             suggestion["reason"] = str(args["reason"])[:200]
 
         return {"shown": len(suggestion["exercises"])}
+
+    def _primary_muscles(self, exercise_ids: list[int]) -> dict[int, set[str]]:
+        out: dict[int, set[str]] = {}
+        for exercise_id, name in self.db.execute(
+            select(ExerciseMuscle.exercise_id, MuscleGroup.name)
+            .join(MuscleGroup, MuscleGroup.muscle_id == ExerciseMuscle.muscle_id)
+            .where(
+                ExerciseMuscle.exercise_id.in_(set(exercise_ids)),
+                ExerciseMuscle.role == "primary",
+            )
+        ).all():
+            out.setdefault(exercise_id, set()).add(name)
+        return out
+
+    def _check_day_kinds(
+        self, parsed: list[tuple[date, bool, list[dict]]], kinds: dict[date, str | None]
+    ) -> None:
+        """Refuses a day whose exercises do not match the kind it claims, all
+        problems in one message so one more round can fix every day."""
+        checked = {"full_body", "push", "pull", "legs"}
+        typed = [(d, ex) for d, rest, ex in parsed if not rest and kinds.get(d) in checked]
+        if not typed:
+            return
+        primary = self._primary_muscles([int(e["exercise_id"]) for _, ex in typed for e in ex])
+        problems = []
+        for on_date, exercises in typed:
+            kind = kinds[on_date]
+            per_exercise = [_groups_of(primary.get(int(e["exercise_id"]), set())) for e in exercises]
+            if kind == "full_body":
+                missing = [g for g in MOVEMENT_GROUPS if not any(g in groups for groups in per_exercise)]
+                if missing:
+                    problems.append(f"{on_date} (full_body) has no {'/'.join(missing)} exercise")
+            else:
+                count = sum(kind in groups for groups in per_exercise)
+                if count < MIN_OF_KIND:
+                    problems.append(
+                        f"{on_date} ({kind}) has {count} {kind} exercise(s), needs {MIN_OF_KIND}"
+                    )
+        if problems:
+            raise ToolError(
+                "; ".join(problems)
+                + ". Pick from search_exercises results whose muscles match, then propose again."
+            )
 
     # ---- the calendar ---------------------------------------------------
 
@@ -762,6 +853,7 @@ class CoachToolbox:
         horizon = today + timedelta(days=PROPOSAL_HORIZON_DAYS - 1)
 
         parsed: list[tuple[date, bool, list[dict]]] = []
+        kinds: dict[date, str | None] = {}
         seen: set[date] = set()
         for raw in raw_days:
             on_date = _parse_date(raw.get("date"), "date")
@@ -780,7 +872,11 @@ class CoachToolbox:
                 raise ToolError(f"{on_date}: give exercises, or set rest_day true")
             if len(exercises) > MAX_EXERCISES_PER_DAY:
                 raise ToolError(f"{on_date}: at most {MAX_EXERCISES_PER_DAY} exercises a day")
+            day_type = raw.get("day_type")
+            if day_type is not None and day_type not in DAY_TYPES:
+                raise ToolError(f"{on_date}: day_type must be one of {list(DAY_TYPES)}")
             parsed.append((on_date, rest, exercises))
+            kinds[on_date] = day_type
         parsed.sort(key=lambda p: p[0])
 
         # Within the proposal itself; the plan's existing rest days are checked
@@ -808,6 +904,8 @@ class CoachToolbox:
         missing = sorted({i for i in all_ids if i not in cards})
         if missing:
             raise ToolError(f"no such exercise id(s): {missing}. Use search_exercises to find real ids.")
+
+        self._check_day_kinds(parsed, kinds)
 
         new_plan_name = (args.get("new_plan_name") or "").strip()[:150] or None
         plan = None if new_plan_name else self._active_plan()
@@ -861,6 +959,10 @@ class CoachToolbox:
             "creates_new_plan": proposal.creates_plan,
             "replaces_existing_dates": [d.date.isoformat() for d in days if d.replaces_existing],
         }
+
+
+def _groups_of(muscles: set[str]) -> set[str]:
+    return {group for group, names in MOVEMENT_GROUPS.items() if muscles & names}
 
 
 def _check_axis(entry: ProposedExercise) -> None:
